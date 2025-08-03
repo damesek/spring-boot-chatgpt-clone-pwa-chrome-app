@@ -1,0 +1,51 @@
+00:54:41.253 [main] INFO com.ai.springboot.Application -- Starting ChatGPT Clone v1.0.0
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.5)
+
+00:54:41.464 [main] INFO  com.ai.springboot.Application - Starting Application v0.0.1-SNAPSHOT using Java 21.0.8 with PID 35011 (/Users/sb/Documents/Codes/ai/spring/spring-boot/target/chatgpt-clone-0.0.1-SNAPSHOT.jar started by sb in /Users/sb/Documents/Codes/ai/spring/spring-boot)
+00:54:41.465 [main] INFO  com.ai.springboot.Application - The following 1 profile is active: "postgres"
+00:54:41.954 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+00:54:42.009 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 52 ms. Found 2 JPA repository interfaces.
+00:54:42.320 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port 8080 (http)
+00:54:42.326 [main] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
+00:54:42.326 [main] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.20]
+00:54:42.338 [main] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+00:54:42.338 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 757 ms
+00:54:42.394 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+00:54:42.450 [main] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@131ba005
+00:54:42.450 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+00:54:42.454 [main] INFO  o.s.b.a.h.H2ConsoleAutoConfiguration - H2 console available at '/h2-console'. Database available at 'jdbc:postgresql://localhost:5432/chatgpt_clone'
+00:54:42.527 [main] INFO  o.h.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+00:54:42.548 [main] INFO  org.hibernate.Version - HHH000412: Hibernate ORM core version 6.4.4.Final
+00:54:42.559 [main] INFO  o.h.c.i.RegionFactoryInitiator - HHH000026: Second-level cache disabled
+00:54:42.638 [main] INFO  o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+00:54:42.659 [main] WARN  org.hibernate.orm.deprecation - HHH90000025: PostgreSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+00:54:42.987 [main] INFO  o.h.e.t.j.p.i.JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+00:54:43.033 [main] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+00:54:43.038 [main] INFO  c.a.s.config.EnvironmentConfigurer - Configuring application environment...
+00:54:43.040 [main] INFO  c.a.s.config.EnvironmentConfigurer - ✅ Environment file loaded successfully!
+00:54:43.041 [main] INFO  c.a.s.config.EnvironmentConfigurer - 📊 Using default database configuration
+00:54:43.041 [main] INFO  c.a.s.config.EnvironmentConfigurer - 🔑 OpenAI API Key: SET
+00:54:43.041 [main] INFO  c.a.s.config.EnvironmentConfigurer - 📊 Database: Default H2 configuration
+00:54:43.041 [main] INFO  c.a.s.config.EnvironmentConfigurer - 🌐 CORS: Default origins
+00:54:43.041 [main] INFO  c.a.s.config.EnvironmentConfigurer - 🔧 Environment loaded: true
+00:54:43.041 [main] INFO  c.a.s.config.EnvironmentConfigurer - Environment configuration completed
+00:54:43.136 [main] INFO  o.s.d.j.r.query.QueryEnhancerFactory - Hibernate is in classpath; If applicable, HQL parser will be used.
+00:54:43.516 [main] INFO  com.ai.springboot.service.AIService - ✅ AIService initialized with gpt-3.5-turbo model!
+00:54:43.517 [main] INFO  com.ai.springboot.service.AIService - 🚀 AI service initialized - validation skipped for faster startup
+00:54:43.517 [main] INFO  com.ai.springboot.service.AIService - 💡 AI service will be validated on first request
+00:54:43.622 [main] WARN  o.s.b.a.o.j.JpaBaseConfiguration$JpaWebConfiguration - spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+00:54:43.634 [main] INFO  o.s.b.a.w.s.WelcomePageHandlerMapping - Adding welcome page template: index
+00:54:43.863 [main] INFO  o.s.b.a.e.web.EndpointLinksResolver - Exposing 1 endpoint(s) beneath base path '/actuator'
+00:54:43.889 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat started on port 8080 (http) with context path ''
+00:54:43.899 [main] INFO  com.ai.springboot.Application - Started Application in 2.595 seconds (process running for 2.78)
+00:54:43.931 [main] INFO  com.ai.springboot.Application - ✅ ChatGPT Clone started successfully!
+00:55:11.152 [SpringApplicationShutdownHook] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+00:55:11.155 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+00:55:11.157 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.

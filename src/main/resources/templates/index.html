@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${appName}">ChatGPT Clone</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- PWA and iOS Meta Tags -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#3b82f6">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ChatGPT Clone">
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="/apple-touch-icon-120x120.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="/apple-touch-icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="/apple-touch-icon-167x167.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-180x180.png">
+    <link rel="apple-touch-icon-precomposed" href="/apple-touch-icon-precomposed.png">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="shortcut icon" href="/favicon.ico">
+    
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    animation: {
+                        'fade-in': 'fadeIn 0.6s ease-out',
+                        'slide-in-left': 'slideInLeft 0.5s ease-out',
+                        'slide-in-right': 'slideInRight 0.5s ease-out',
+                        'slide-up': 'slideUp 0.5s ease-out',
+                        'pulse-gentle': 'pulseGentle 3s ease-in-out infinite',
+                        'bounce-gentle': 'bounceGentle 2s ease-in-out infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                        'typing': 'typing 3.5s steps(40, end), blink-caret 0.75s step-end infinite',
+                        'gradient-shift': 'gradientShift 8s ease-in-out infinite',
+                        'rotate-slow': 'rotateSlow 20s linear infinite',
+                        'scale-pulse': 'scalePulse 2s ease-in-out infinite'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(30px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        slideInLeft: {
+                            '0%': { opacity: '0', transform: 'translateX(-50px)' },
+                            '100%': { opacity: '1', transform: 'translateX(0)' }
+                        },
+                        slideInRight: {
+                            '0%': { opacity: '0', transform: 'translateX(50px)' },
+                            '100%': { opacity: '1', transform: 'translateX(0)' }
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(30px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        pulseGentle: {
+                            '0%, 100%': { opacity: '0.8' },
+                            '50%': { opacity: '1' }
+                        },
+                        bounceGentle: {
+                            '0%, 20%, 50%, 80%, 100%': { transform: 'translateY(0)' },
+                            '40%': { transform: 'translateY(-10px)' },
+                            '60%': { transform: 'translateY(-5px)' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-20px)' }
+                        },
+                        glow: {
+                            '0%': { boxShadow: '0 0 20px rgba(59, 130, 246, 0.3)' },
+                            '100%': { boxShadow: '0 0 40px rgba(59, 130, 246, 0.6)' }
+                        },
+                        typing: {
+                            '0%': { width: '0' },
+                            '100%': { width: '100%' }
+                        },
+                        'blink-caret': {
+                            '0%, 50%': { borderColor: 'transparent' },
+                            '51%, 100%': { borderColor: '#3b82f6' }
+                        },
+                        gradientShift: {
+                            '0%, 100%': { backgroundPosition: '0% 50%' },
+                            '50%': { backgroundPosition: '100% 50%' }
+                        },
+                        rotateSlow: {
+                            '0%': { transform: 'rotate(0deg)' },
+                            '100%': { transform: 'rotate(360deg)' }
+                        },
+                        scalePulse: {
+                            '0%, 100%': { transform: 'scale(1)' },
+                            '50%': { transform: 'scale(1.05)' }
+                        }
+                    },
+                    backgroundSize: {
+                        '300%': '300% 300%'
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 8s ease-in-out infinite;
+            background-size: 300% 300%;
+        }
+        
+        .gradient-text-animated {
+            background: linear-gradient(45deg, #667eea, #764ba2, #f093fb, #f5576c, #4facfe, #00f2fe);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 6s ease-in-out infinite;
+        }
+        
+        .glass-effect {
+            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .glass-effect-strong {
+            backdrop-filter: blur(25px);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+        }
+        
+        .chat-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .chat-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.1);
+        }
+        
+        .floating-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(1px);
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .floating-orb:nth-child(1) { animation-delay: 0s; }
+        .floating-orb:nth-child(2) { animation-delay: -2s; }
+        .floating-orb:nth-child(3) { animation-delay: -4s; }
+        
+        .typing-text {
+            overflow: hidden;
+            white-space: nowrap;
+            border-right: 3px solid #3b82f6;
+            animation: typing 3.5s steps(40, end), blink-caret 0.75s step-end infinite;
+        }
+        
+        .hover-lift {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: radial-gradient(circle, #3b82f6, transparent);
+            border-radius: 50%;
+            animation: particle-float 8s ease-in-out infinite;
+        }
+        
+        @keyframes particle-float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0; }
+            10%, 90% { opacity: 1; }
+            50% { transform: translateY(-100px) rotate(180deg); }
+        }
+        
+        .interactive-bg {
+            background: linear-gradient(45deg, #0f172a, #1e293b, #334155, #1e293b);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease-in-out infinite;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.5);
+            border-radius: 3px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(59, 130, 246, 0.7);
+        }
+    </style>
+</head>
+<body class="min-h-screen interactive-bg text-white font-inter antialiased overflow-x-hidden">
+    
+    <!-- Advanced Theme Toggle & Install Button -->
+    <div class="fixed top-6 right-6 z-50 flex space-x-3">
+        <!-- Install App Button -->
+        <button id="installButton" 
+                class="hidden p-4 rounded-2xl glass-effect-strong hover:glass-effect transition-all duration-500 shadow-2xl hover:scale-110 hover:rotate-3 group"
+                title="Install as Desktop App">
+            <i class="fas fa-download text-blue-400 text-xl group-hover:animate-bounce"></i>
+        </button>
+        
+        <!-- Theme Toggle -->
+        <button id="themeToggle" 
+                class="p-4 rounded-2xl glass-effect-strong hover:glass-effect transition-all duration-500 shadow-2xl hover:scale-110 hover:rotate-12 group">
+            <i class="fas fa-sun text-yellow-400 text-xl group-hover:rotate-180 transition-transform duration-500"></i>
+        </button>
+    </div>
+    
+    <!-- Floating Particles -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <!-- Animated Background Orbs -->
+        <div class="floating-orb w-96 h-96 bg-gradient-to-r from-blue-500/20 to-purple-500/20 -top-48 -left-48 animate-float"></div>
+        <div class="floating-orb w-80 h-80 bg-gradient-to-r from-purple-500/15 to-pink-500/15 -bottom-40 -right-40 animate-float" style="animation-delay: -2s;"></div>
+        <div class="floating-orb w-64 h-64 bg-gradient-to-r from-green-500/10 to-blue-500/10 top-1/2 left-1/4 animate-float" style="animation-delay: -4s;"></div>
+        
+        <!-- Floating Particles -->
+        <div class="particle top-1/4 left-1/4" style="animation-delay: 0s;"></div>
+        <div class="particle top-1/3 right-1/4" style="animation-delay: -2s;"></div>
+        <div class="particle bottom-1/4 left-1/3" style="animation-delay: -4s;"></div>
+        <div class="particle top-2/3 right-1/3" style="animation-delay: -6s;"></div>
+    </div>
+    
+    <!-- Main Container -->
+    <div class="relative min-h-screen flex flex-col z-10">
+        
+        <!-- Header -->
+        <header class="relative z-20 p-6 lg:p-12">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center">
+                    <!-- Main Title with Animation -->
+                    <div class="mb-8 animate-fade-in">
+                        <h1 class="text-6xl lg:text-8xl font-black mb-6 leading-tight">
+                            <span class="gradient-text-animated inline-block hover:scale-110 transition-transform duration-500 cursor-default">ChatGPT</span>
+                            <br class="sm:hidden">
+                            <span class="text-white inline-block hover:scale-110 transition-transform duration-500 cursor-default">Clone</span>
+                        </h1>
+                        
+                        <!-- Typing Animation Subtitle -->
+                        <div class="text-xl lg:text-3xl text-slate-300 mb-4 h-12">
+                            <span class="typing-text">Experience the future of AI conversations...</span>
+                        </div>
+                        
+                        <p class="text-lg lg:text-xl text-slate-400 max-w-3xl mx-auto leading-relaxed">
+                            Discover limitless possibilities with our modern, responsive chat interface powered by advanced AI technology
+                        </p>
+                    </div>
+                    
+                    <!-- Interactive Stats with Hover Effects -->
+                    <div class="flex flex-wrap justify-center gap-8 mb-12 animate-slide-up" style="animation-delay: 0.3s;">
+                        <div class="text-center hover-lift group cursor-pointer">
+                            <div class="text-4xl lg:text-5xl font-bold text-blue-400 mb-2 group-hover:text-blue-300 transition-colors animate-scale-pulse" th:text="${#lists.size(chats)}">0</div>
+                            <div class="text-sm text-slate-400 group-hover:text-slate-300 transition-colors">Active Conversations</div>
+                        </div>
+                        <div class="text-center hover-lift group cursor-pointer">
+                            <div class="text-4xl lg:text-5xl font-bold text-green-400 mb-2 group-hover:text-green-300 transition-colors animate-pulse-gentle">∞</div>
+                            <div class="text-sm text-slate-400 group-hover:text-slate-300 transition-colors">Endless Possibilities</div>
+                        </div>
+                        <div class="text-center hover-lift group cursor-pointer">
+                            <div class="text-4xl lg:text-5xl font-bold text-purple-400 mb-2 group-hover:text-purple-300 transition-colors animate-bounce-gentle">AI</div>
+                            <div class="text-sm text-slate-400 group-hover:text-slate-300 transition-colors">Powered Intelligence</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="relative z-20 flex-1 px-6 lg:px-12 pb-8">
+            <div class="max-w-7xl mx-auto">
+                
+                <!-- Enhanced Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-6 justify-center mb-16 animate-slide-up" style="animation-delay: 0.5s;">
+                    <button onclick="createNewChat()" 
+                            class="group relative px-10 py-5 bg-gradient-to-r from-blue-600 via-purple-600 to-blue-600 hover:from-blue-700 hover:via-purple-700 hover:to-blue-700 rounded-3xl font-bold text-xl transition-all duration-500 transform hover:scale-110 hover:rotate-1 shadow-2xl hover:shadow-blue-500/25 animate-glow overflow-hidden">
+                        <!-- Button Shine Effect -->
+                        <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent transform -skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
+                        <i class="fas fa-plus mr-4 group-hover:rotate-180 transition-transform duration-500"></i>
+                        Start New Conversation
+                    </button>
+                    
+                    <button onclick="showRandomPrompt()" 
+                            class="group relative px-10 py-5 glass-effect-strong hover:bg-white/10 rounded-3xl font-bold text-xl transition-all duration-500 transform hover:scale-110 hover:-rotate-1 shadow-2xl hover:shadow-purple-500/25 overflow-hidden">
+                        <!-- Button Shine Effect -->
+                        <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent transform -skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
+                        <i class="fas fa-magic mr-4 group-hover:animate-bounce-gentle text-purple-400"></i>
+                        <span class="bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">Inspire Me</span>
+                    </button>
+                </div>
+                
+                <!-- Recent Conversations -->
+                <div th:if="${#lists.size(chats) > 0}" class="animate-fade-in" style="animation-delay: 0.7s;">
+                    <div class="text-center mb-12">
+                        <h2 class="text-4xl lg:text-5xl font-bold mb-6">
+                            <i class="fas fa-history mr-4 text-blue-400 animate-pulse-gentle"></i>
+                            <span class="gradient-text">Recent Conversations</span>
+                        </h2>
+                        <p class="text-xl text-slate-400 max-w-2xl mx-auto">
+                            Continue where you left off or explore new topics
+                        </p>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
+                        <div th:each="chat, iterStat : ${chats}" 
+                             th:attr="style='animation-delay: ' + ${0.8 + 0.1 * iterStat.index} + 's'"
+                             class="chat-card glass-effect-strong rounded-3xl p-8 cursor-pointer transition-all duration-500 hover:bg-white/10 animate-fade-in group relative overflow-hidden"
+                             th:onclick="'openChatWithAnimation(' + ${chat.id} + ')'">
+                            
+                            <!-- Card Shine Effect -->
+                            <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent transform -skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
+                            
+                            <!-- Content -->
+                            <div class="relative z-10">
+                                <div class="flex items-start justify-between mb-6">
+                                    <div class="flex-1">
+                                        <h3 class="text-2xl font-bold mb-3 group-hover:text-blue-400 transition-colors duration-300 leading-tight" 
+                                            th:text="${chat.title}">Chat Title</h3>
+                                        <p class="text-sm text-slate-400 group-hover:text-slate-300 transition-colors" 
+                                           th:text="'Created ' + ${#temporals.format(chat.createdAt, 'MMM dd, yyyy')}">
+                                            Created Date
+                                        </p>
+                                    </div>
+                                    <div class="flex items-center space-x-3">
+                                        <span class="px-4 py-2 bg-blue-500/20 border border-blue-500/30 text-blue-400 rounded-2xl text-sm font-bold group-hover:bg-blue-500/30 transition-colors">
+                                            <i class="fas fa-comments mr-2"></i>
+                                            <span th:text="${#lists.size(chat.messages)}">0</span>
+                                        </span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between pt-4 border-t border-white/10">
+                                    <span class="text-sm text-slate-500 group-hover:text-slate-400 transition-colors" 
+                                          th:text="'Updated ' + ${#temporals.format(chat.updatedAt, 'MMM dd, HH:mm')}">
+                                        Last Updated
+                                    </span>
+                                    <div class="flex items-center space-x-2">
+                                        <span class="text-xs text-slate-500 group-hover:text-blue-400 transition-colors">Open Chat</span>
+                                        <i class="fas fa-arrow-right text-slate-400 group-hover:text-blue-400 group-hover:translate-x-2 transition-all duration-300"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Hover Glow Effect -->
+                            <div class="absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-pink-500/10"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Enhanced Empty State -->
+                <div th:if="${#lists.size(chats) == 0}" class="text-center py-20 animate-fade-in" style="animation-delay: 0.7s;">
+                    <div class="mb-12">
+                        <div class="relative inline-block mb-8">
+                            <i class="fas fa-robot text-8xl text-blue-400 animate-bounce-gentle"></i>
+                            <div class="absolute -top-2 -right-2 w-6 h-6 bg-green-400 rounded-full animate-ping"></div>
+                        </div>
+                        <h2 class="text-4xl lg:text-5xl font-bold mb-6 gradient-text">Ready to Explore?</h2>
+                        <p class="text-2xl text-slate-400 max-w-2xl mx-auto mb-12 leading-relaxed">
+                            Start your first conversation and unlock the power of AI-assisted creativity, learning, and problem-solving
+                        </p>
+                    </div>
+                    
+                    <!-- Enhanced Sample Prompts -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+                        <div class="glass-effect-strong rounded-2xl p-6 cursor-pointer hover:bg-white/10 transition-all duration-500 group hover-lift"
+                             onclick="createChatWithPrompt('Explain quantum computing in simple terms')">
+                            <div class="text-center">
+                                <div class="w-16 h-16 bg-gradient-to-r from-blue-500/20 to-cyan-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
+                                    <i class="fas fa-atom text-blue-400 text-2xl group-hover:animate-pulse"></i>
+                                </div>
+                                <h3 class="font-bold text-lg mb-2 group-hover:text-blue-400 transition-colors">Quantum Computing</h3>
+                                <p class="text-sm text-slate-400 group-hover:text-slate-300 transition-colors">Explain complex concepts simply</p>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-effect-strong rounded-2xl p-6 cursor-pointer hover:bg-white/10 transition-all duration-500 group hover-lift"
+                             onclick="createChatWithPrompt('Write a creative story about time travel')">
+                            <div class="text-center">
+                                <div class="w-16 h-16 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
+                                    <i class="fas fa-feather text-purple-400 text-2xl group-hover:animate-bounce-gentle"></i>
+                                </div>
+                                <h3 class="font-bold text-lg mb-2 group-hover:text-purple-400 transition-colors">Creative Writing</h3>
+                                <p class="text-sm text-slate-400 group-hover:text-slate-300 transition-colors">Craft imaginative stories</p>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-effect-strong rounded-2xl p-6 cursor-pointer hover:bg-white/10 transition-all duration-500 group hover-lift"
+                             onclick="createChatWithPrompt('Help me plan a healthy meal prep')">
+                            <div class="text-center">
+                                <div class="w-16 h-16 bg-gradient-to-r from-green-500/20 to-emerald-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
+                                    <i class="fas fa-utensils text-green-400 text-2xl group-hover:animate-pulse"></i>
+                                </div>
+                                <h3 class="font-bold text-lg mb-2 group-hover:text-green-400 transition-colors">Meal Planning</h3>
+                                <p class="text-sm text-slate-400 group-hover:text-slate-300 transition-colors">Healthy lifestyle guidance</p>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-effect-strong rounded-2xl p-6 cursor-pointer hover:bg-white/10 transition-all duration-500 group hover-lift"
+                             onclick="createChatWithPrompt('Teach me about machine learning basics')">
+                            <div class="text-center">
+                                <div class="w-16 h-16 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
+                                    <i class="fas fa-brain text-yellow-400 text-2xl group-hover:animate-pulse"></i>
+                                </div>
+                                <h3 class="font-bold text-lg mb-2 group-hover:text-yellow-400 transition-colors">Machine Learning</h3>
+                                <p class="text-sm text-slate-400 group-hover:text-slate-300 transition-colors">Learn cutting-edge tech</p>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-effect-strong rounded-2xl p-6 cursor-pointer hover:bg-white/10 transition-all duration-500 group hover-lift"
+                             onclick="createChatWithPrompt('Write clean, efficient Python code')">
+                            <div class="text-center">
+                                <div class="w-16 h-16 bg-gradient-to-r from-red-500/20 to-pink-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
+                                    <i class="fas fa-code text-red-400 text-2xl group-hover:animate-bounce-gentle"></i>
+                                </div>
+                                <h3 class="font-bold text-lg mb-2 group-hover:text-red-400 transition-colors">Code Assistant</h3>
+                                <p class="text-sm text-slate-400 group-hover:text-slate-300 transition-colors">Programming help & tips</p>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-effect-strong rounded-2xl p-6 cursor-pointer hover:bg-white/10 transition-all duration-500 group hover-lift"
+                             onclick="createChatWithPrompt('Plan my next adventure travel')">
+                            <div class="text-center">
+                                <div class="w-16 h-16 bg-gradient-to-r from-indigo-500/20 to-blue-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
+                                    <i class="fas fa-map-marked-alt text-indigo-400 text-2xl group-hover:animate-pulse"></i>
+                                </div>
+                                <h3 class="font-bold text-lg mb-2 group-hover:text-indigo-400 transition-colors">Travel Planning</h3>
+                                <p class="text-sm text-slate-400 group-hover:text-slate-300 transition-colors">Adventure & exploration</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </main>
+        
+        <!-- Enhanced Footer -->
+        <footer class="relative z-20 text-center py-12 border-t border-white/10">
+            <div class="max-w-4xl mx-auto px-6">
+                <div class="glass-effect rounded-2xl p-8">
+                    <div class="flex flex-col md:flex-row items-center justify-between space-y-4 md:space-y-0">
+                        <div class="text-slate-400">
+                            <p class="font-medium">&copy; 2024 ChatGPT Clone</p>
+                            <p class="text-sm">Powered by Spring Boot & Spring AI</p>
+                        </div>
+                        <div class="flex items-center space-x-6 text-slate-400">
+                            <div class="flex items-center space-x-2">
+                                <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                                <span class="text-sm">All Systems Operational</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+    
+    <!-- Scripts -->
+    <script th:src="@{/js/app.js}"></script>
+    <script>
+        // Enhanced Theme System with PWA Support
+        class ThemeManager {
+            constructor() {
+                this.themeToggle = document.getElementById('themeToggle');
+                this.init();
+            }
+            
+            init() {
+                const savedTheme = localStorage.getItem('theme') || 'dark';
+                this.setTheme(savedTheme);
+                this.setupEventListeners();
+            }
+            
+            setupEventListeners() {
+                this.themeToggle.addEventListener('click', () => this.toggleTheme());
+            }
+            
+            toggleTheme() {
+                const isDark = document.documentElement.classList.contains('dark');
+                const newTheme = isDark ? 'light' : 'dark';
+                this.setTheme(newTheme);
+                this.showThemeChangeEffect();
+            }
+            
+            setTheme(theme) {
+                document.documentElement.classList.toggle('dark', theme === 'dark');
+                localStorage.setItem('theme', theme);
+                this.updateThemeIcon(theme === 'dark');
+            }
+            
+            updateThemeIcon(isDark) {
+                const icon = this.themeToggle.querySelector('i');
+                icon.className = isDark ? 'fas fa-sun text-yellow-400 text-xl group-hover:rotate-180 transition-transform duration-500' : 'fas fa-moon text-slate-600 text-xl group-hover:rotate-180 transition-transform duration-500';
+            }
+            
+            showThemeChangeEffect() {
+                const effect = document.createElement('div');
+                effect.className = 'fixed inset-0 pointer-events-none z-50';
+                effect.style.background = 'radial-gradient(circle, rgba(59,130,246,0.1) 0%, transparent 70%)';
+                effect.style.animation = 'fadeIn 0.5s ease-out forwards, fadeOut 0.5s ease-out 0.5s forwards';
+                
+                document.body.appendChild(effect);
+                setTimeout(() => effect.remove(), 1000);
+            }
+        }
+        
+        // PWA Installation Manager
+        class PWAInstaller {
+            constructor() {
+                this.installButton = document.getElementById('installButton');
+                this.deferredPrompt = null;
+                this.init();
+            }
+            
+            init() {
+                this.setupEventListeners();
+                this.registerServiceWorker();
+                this.checkInstalled();
+            }
+            
+            setupEventListeners() {
+                // Listen for beforeinstallprompt event
+                window.addEventListener('beforeinstallprompt', (e) => {
+                    console.log('📦 PWA install prompt available');
+                    e.preventDefault();
+                    this.deferredPrompt = e;
+                    this.showInstallButton();
+                });
+                
+                // Listen for app installed event
+                window.addEventListener('appinstalled', () => {
+                    console.log('✅ PWA installed successfully');
+                    this.hideInstallButton();
+                    this.showInstallSuccess();
+                });
+                
+                // Install button click
+                if (this.installButton) {
+                    this.installButton.addEventListener('click', () => this.installApp());
+                }
+            }
+            
+            async registerServiceWorker() {
+                if ('serviceWorker' in navigator) {
+                    try {
+                        const registration = await navigator.serviceWorker.register('/sw.js');
+                        console.log('✅ Service Worker registered:', registration);
+                        
+                        // Check for updates
+                        registration.addEventListener('updatefound', () => {
+                            console.log('🔄 New version available');
+                            this.showUpdateNotification();
+                        });
+                        
+                    } catch (error) {
+                        console.error('❌ Service Worker registration failed:', error);
+                    }
+                } else {
+                    console.warn('⚠️ Service Worker not supported');
+                }
+            }
+            
+            checkInstalled() {
+                // Check if app is already installed
+                if (window.matchMedia('(display-mode: standalone)').matches || 
+                    window.navigator.standalone === true) {
+                    console.log('📱 App is running in standalone mode');
+                    this.hideInstallButton();
+                }
+            }
+            
+            showInstallButton() {
+                if (this.installButton) {
+                    this.installButton.classList.remove('hidden');
+                    this.installButton.classList.add('animate-bounce-gentle');
+                    
+                    // Show install hint
+                    setTimeout(() => {
+                        this.showInstallHint();
+                    }, 2000);
+                }
+            }
+            
+            hideInstallButton() {
+                if (this.installButton) {
+                    this.installButton.classList.add('hidden');
+                }
+            }
+            
+            async installApp() {
+                if (!this.deferredPrompt) {
+                    console.warn('⚠️ No install prompt available');
+                    return;
+                }
+                
+                try {
+                    // Show install prompt
+                    this.deferredPrompt.prompt();
+                    
+                    // Wait for user response
+                    const { outcome } = await this.deferredPrompt.userChoice;
+                    console.log('📋 Install outcome:', outcome);
+                    
+                    if (outcome === 'accepted') {
+                        console.log('🎉 User accepted install');
+                    } else {
+                        console.log('🙅 User dismissed install');
+                    }
+                    
+                    // Clear the prompt
+                    this.deferredPrompt = null;
+                    this.hideInstallButton();
+                    
+                } catch (error) {
+                    console.error('❌ Install failed:', error);
+                }
+            }
+            
+            showInstallHint() {
+                const hint = document.createElement('div');
+                hint.className = 'fixed top-20 right-6 bg-blue-500/90 backdrop-blur-md text-white px-4 py-3 rounded-xl shadow-xl border border-blue-400/50 z-40 animate-slide-up';
+                hint.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-download text-blue-300"></i>
+                        <div>
+                            <p class="font-medium text-sm">Install as Desktop App</p>
+                            <p class="text-xs text-blue-200">Click to install for offline access</p>
+                        </div>
+                        <button onclick="this.parentElement.parentElement.remove()" class="ml-2 hover:opacity-70">
+                            <i class="fas fa-times text-xs"></i>
+                        </button>
+                    </div>
+                `;
+                
+                document.body.appendChild(hint);
+                
+                // Auto-remove after 8 seconds
+                setTimeout(() => {
+                    if (hint.parentElement) {
+                        hint.style.opacity = '0';
+                        hint.style.transform = 'translateX(100%)';
+                        setTimeout(() => hint.remove(), 300);
+                    }
+                }, 8000);
+            }
+            
+            showInstallSuccess() {
+                const success = document.createElement('div');
+                success.className = 'fixed top-6 right-6 bg-green-500/90 backdrop-blur-md text-white px-6 py-4 rounded-xl shadow-xl border border-green-400/50 z-50 animate-slide-up';
+                success.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-check-circle text-green-300 text-xl"></i>
+                        <div>
+                            <p class="font-bold">App Installed!</p>
+                            <p class="text-sm text-green-200">Find it in your applications</p>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.appendChild(success);
+                
+                setTimeout(() => {
+                    success.style.opacity = '0';
+                    success.style.transform = 'translateY(-100%)';
+                    setTimeout(() => success.remove(), 300);
+                }, 4000);
+            }
+            
+            showUpdateNotification() {
+                const update = document.createElement('div');
+                update.className = 'fixed bottom-6 right-6 bg-purple-500/90 backdrop-blur-md text-white px-6 py-4 rounded-xl shadow-xl border border-purple-400/50 z-50 animate-slide-up';
+                update.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-sync-alt text-purple-300 text-xl animate-spin"></i>
+                        <div>
+                            <p class="font-bold">Update Available</p>
+                            <p class="text-sm text-purple-200">Restart to get the latest version</p>
+                        </div>
+                        <button onclick="window.location.reload()" class="ml-4 px-3 py-1 bg-white/20 rounded-lg hover:bg-white/30 transition-colors">
+                            Reload
+                        </button>
+                    </div>
+                `;
+                
+                document.body.appendChild(update);
+            }
+        }
+        
+        // Enhanced Random Prompt System
+        const SAMPLE_PROMPTS = [
+            "What are the latest trends in artificial intelligence and machine learning?",
+            "Explain the concept of sustainable living and eco-friendly practices",
+            "Create a comprehensive workout plan for beginners with progressive exercises",
+            "Teach me about personal finance, investing, and wealth building strategies",
+            "Help me learn a new programming language - which should I choose?",
+            "Write a captivating poem about the beauty of nature and seasons",
+            "Explain blockchain technology and cryptocurrency in simple terms",
+            "Plan a productive morning routine that boosts energy and focus",
+            "Design a creative marketing strategy for a small business",
+            "Explore the fascinating world of space exploration and astronomy",
+            "Create a meal plan with diverse, healthy, and delicious recipes",
+            "Analyze current global challenges and potential solutions"
+        ];
+        
+        function showRandomPrompt() {
+            const randomPrompt = SAMPLE_PROMPTS[Math.floor(Math.random() * SAMPLE_PROMPTS.length)];
+            createChatWithPrompt(randomPrompt);
+        }
+        
+        // Enhanced Chat Creation with Animation
+        async function createChatWithPrompt(prompt) {
+            try {
+                // Show loading animation
+                showLoadingOverlay('Creating your conversation...');
+                
+                const response = await fetch('/api/chats', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ title: prompt.substring(0, 50) + '...' })
+                });
+                
+                if (response.ok) {
+                    const chat = await response.json();
+                    
+                    // Add success animation
+                    showSuccessAnimation();
+                    
+                    setTimeout(() => {
+                        window.location.href = `/chat/${chat.id}?prompt=${encodeURIComponent(prompt)}`;
+                    }, 1000);
+                } else {
+                    throw new Error('Failed to create chat');
+                }
+            } catch (error) {
+                console.error('Error creating chat:', error);
+                hideLoadingOverlay();
+                showErrorNotification('Failed to create conversation');
+            }
+        }
+        
+        // Enhanced new chat creation
+        async function createNewChat() {
+            try {
+                // Show loading animation
+                showLoadingOverlay('Creating new conversation...');
+                
+                const response = await fetch('/api/chats', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ title: 'New conversation' })
+                });
+                
+                if (response.ok) {
+                    const chat = await response.json();
+                    
+                    // Add success animation
+                    showSuccessAnimation();
+                    
+                    setTimeout(() => {
+                        window.location.href = `/chat/${chat.id}`;
+                    }, 1000);
+                } else {
+                    throw new Error('Failed to create chat');
+                }
+            } catch (error) {
+                console.error('Error creating chat:', error);
+                hideLoadingOverlay();
+                showErrorNotification('Failed to create new conversation');
+            }
+        }
+        
+        // Enhanced Chat Opening with Animation
+        function openChatWithAnimation(chatId) {
+            const clickedCard = event.currentTarget;
+            clickedCard.style.transform = 'scale(0.95)';
+            clickedCard.style.opacity = '0.7';
+            
+            showLoadingOverlay('Opening conversation...');
+            
+            setTimeout(() => {
+                window.location.href = `/chat/${chatId}`;
+            }, 800);
+        }
+        
+        // Loading Overlay System
+        function showLoadingOverlay(message) {
+            const overlay = document.createElement('div');
+            overlay.id = 'loadingOverlay';
+            overlay.className = 'fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center animate-fade-in';
+            overlay.innerHTML = `
+                <div class="bg-gray-800/95 backdrop-blur-md rounded-3xl p-12 border border-gray-700/50 max-w-md mx-4 text-center animate-slide-up">
+                    <div class="relative mb-8">
+                        <div class="w-20 h-20 border-4 border-blue-200 rounded-full animate-spin border-t-blue-600 mx-auto"></div>
+                        <div class="absolute inset-0 w-20 h-20 border-2 border-purple-200 rounded-full animate-ping mx-auto opacity-20"></div>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">${message}</h3>
+                    <p class="text-gray-400">Please wait a moment...</p>
+                </div>
+            `;
+            
+            document.body.appendChild(overlay);
+        }
+        
+        function hideLoadingOverlay() {
+            const overlay = document.getElementById('loadingOverlay');
+            if (overlay) {
+                overlay.style.opacity = '0';
+                setTimeout(() => overlay.remove(), 300);
+            }
+        }
+        
+        function showSuccessAnimation() {
+            const overlay = document.getElementById('loadingOverlay');
+            if (overlay) {
+                overlay.innerHTML = `
+                    <div class="bg-green-600/95 backdrop-blur-md rounded-3xl p-12 border border-green-500/50 max-w-md mx-4 text-center animate-slide-up">
+                        <div class="w-20 h-20 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-6 animate-scale-pulse">
+                            <i class="fas fa-check text-white text-3xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white mb-4">Success!</h3>
+                        <p class="text-green-100">Redirecting to your conversation...</p>
+                    </div>
+                `;
+            }
+        }
+        
+        function showErrorNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-6 right-6 bg-red-500/90 backdrop-blur-md text-white px-6 py-4 rounded-2xl shadow-2xl border border-red-400/50 animate-slide-up z-50';
+            notification.innerHTML = `
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-exclamation-circle text-xl"></i>
+                    <span class="font-medium">${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()" class="ml-4 hover:opacity-70 transition-opacity">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => notification.remove(), 300);
+            }, 5000);
+        }
+        
+        // Initialize Enhanced Features with PWA
+        document.addEventListener('DOMContentLoaded', function() {
+            new ThemeManager();
+            new PWAInstaller();
+            
+            // Add entrance animations with stagger
+            const elements = document.querySelectorAll('.animate-fade-in, .animate-slide-up');
+            elements.forEach((el, index) => {
+                el.style.opacity = '0';
+                el.style.transform = el.classList.contains('animate-slide-up') ? 'translateY(30px)' : 'translateY(20px)';
+                
+                setTimeout(() => {
+                    el.style.transition = 'all 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
+                    el.style.opacity = '1';
+                    el.style.transform = 'translate(0)';
+                }, 100 + (index * 100));
+            });
+            
+            // Add mouse parallax effect
+            document.addEventListener('mousemove', (e) => {
+                const { clientX: x, clientY: y } = e;
+                const centerX = window.innerWidth / 2;
+                const centerY = window.innerHeight / 2;
+                
+                const moveX = (x - centerX) * 0.01;
+                const moveY = (y - centerY) * 0.01;
+                
+                const orbs = document.querySelectorAll('.floating-orb');
+                orbs.forEach((orb, index) => {
+                    const multiplier = (index + 1) * 0.5;
+                    orb.style.transform = `translate(${moveX * multiplier}px, ${moveY * multiplier}px)`;
+                });
+            });
+        });
+        
+        console.log('🎨 Enhanced ChatGPT Clone Index loaded successfully!');
+    </script>
+</body>
+</html>

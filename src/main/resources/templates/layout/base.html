@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title != null ? title + ' - ' + appName : appName}">ChatGPT Clone</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Modern AI-powered chat interface built with Spring Boot and Spring AI. Experience the future of conversational AI.">
+    <meta name="keywords" content="ChatGPT, AI, Chat, Spring Boot, Spring AI, Conversational AI, Machine Learning">
+    <meta name="author" content="ChatGPT Clone">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" th:content="${title != null ? title + ' - ' + appName : appName}">
+    <meta property="og:description" content="Modern AI-powered chat interface built with Spring Boot and Spring AI">
+    <meta property="og:site_name" content="ChatGPT Clone">
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:title" th:content="${title != null ? title + ' - ' + appName : appName}">
+    <meta property="twitter:description" content="Modern AI-powered chat interface built with Spring Boot and Spring AI">
+    
+    <!-- Favicons -->
+    <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    animation: {
+                        'fade-in': 'fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
+                        'fade-out': 'fadeOut 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
+                        'slide-in': 'slideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
+                        'slide-up': 'slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
+                        'slide-down': 'slideDown 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
+                        'slide-left': 'slideLeft 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
+                        'slide-right': 'slideRight 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
+                        'scale-in': 'scaleIn 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
+                        'scale-out': 'scaleOut 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+                        'bounce-gentle': 'bounceGentle 2s ease-in-out infinite',
+                        'pulse-gentle': 'pulseGentle 3s ease-in-out infinite',
+                        'float': 'float 6s ease-in-out infinite', 
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                        'shimmer': 'shimmer 2.5s ease-in-out infinite',
+                        'typing': 'typing 3.5s steps(40, end), blink-caret 0.75s step-end infinite',
+                        'gradient-shift': 'gradientShift 8s ease-in-out infinite',
+                        'rotate-slow': 'rotateSlow 20s linear infinite',
+                        'wiggle': 'wiggle 1s ease-in-out infinite',
+                        'heart-beat': 'heartBeat 1.5s ease-in-out infinite',
+                        'message-appear': 'messageAppear 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
+                        'notification-slide': 'notificationSlide 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
+                        'loading-dots': 'loadingDots 1.4s infinite ease-in-out',
+                        'progress-fill': 'progressFill 3s ease-in-out',
+                        'reveal': 'reveal 0.8s cubic-bezier(0.16, 1, 0.3, 1)',
+                        'particle-float': 'particleFloat 8s ease-in-out infinite'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        fadeOut: {
+                            '0%': { opacity: '1', transform: 'translateY(0)' },
+                            '100%': { opacity: '0', transform: 'translateY(-20px)' }
+                        },
+                        slideIn: {
+                            '0%': { opacity: '0', transform: 'translateX(-100%)' },
+                            '100%': { opacity: '1', transform: 'translateX(0)' }
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(30px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        slideDown: {
+                            '0%': { opacity: '0', transform: 'translateY(-30px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        slideLeft: {
+                            '0%': { opacity: '0', transform: 'translateX(30px)' },
+                            '100%': { opacity: '1', transform: 'translateX(0)' }
+                        },
+                        slideRight: {
+                            '0%': { opacity: '0', transform: 'translateX(-30px)' },
+                            '100%': { opacity: '1', transform: 'translateX(0)' }
+                        },
+                        scaleIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.9)' },
+                            '100%': { opacity: '1', transform: 'scale(1)' }
+                        },
+                        scaleOut: {
+                            '0%': { opacity: '1', transform: 'scale(1)' },
+                            '100%': { opacity: '0', transform: 'scale(0.9)' }
+                        },
+                        bounceGentle: {
+                            '0%, 20%, 50%, 80%, 100%': { transform: 'translateY(0)' },
+                            '40%': { transform: 'translateY(-10px)' },
+                            '60%': { transform: 'translateY(-5px)' }
+                        },
+                        pulseGentle: {
+                            '0%, 100%': { opacity: '0.8', transform: 'scale(1)' },
+                            '50%': { opacity: '1', transform: 'scale(1.05)' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-20px)' }
+                        },
+                        glow: {
+                            '0%': { boxShadow: '0 0 20px rgba(59, 130, 246, 0.3), 0 0 40px rgba(59, 130, 246, 0.1)' },
+                            '100%': { boxShadow: '0 0 40px rgba(59, 130, 246, 0.6), 0 0 80px rgba(59, 130, 246, 0.2)' }
+                        },
+                        shimmer: {
+                            '0%': { transform: 'translateX(-100%) skewX(-15deg)' },
+                            '100%': { transform: 'translateX(200%) skewX(-15deg)' }
+                        },
+                        typing: {
+                            '0%': { width: '0' },
+                            '100%': { width: '100%' }
+                        },
+                        'blink-caret': {
+                            '0%, 50%': { borderColor: 'transparent' },
+                            '51%, 100%': { borderColor: '#3b82f6' }
+                        },
+                        gradientShift: {
+                            '0%, 100%': { backgroundPosition: '0% 50%' },
+                            '50%': { backgroundPosition: '100% 50%' }
+                        },
+                        rotateSlow: {
+                            '0%': { transform: 'rotate(0deg)' },
+                            '100%': { transform: 'rotate(360deg)' }
+                        },
+                        wiggle: {
+                            '0%, 100%': { transform: 'rotate(-3deg)' },
+                            '50%': { transform: 'rotate(3deg)' }
+                        },
+                        heartBeat: {
+                            '0%, 50%, 100%': { transform: 'scale(1)' },
+                            '5%, 15%': { transform: 'scale(1.1)' },
+                            '25%, 35%': { transform: 'scale(1.05)' }
+                        },
+                        messageAppear: {
+                            '0%': { opacity: '0', transform: 'translateY(20px) scale(0.95)' },
+                            '100%': { opacity: '1', transform: 'translateY(0) scale(1)' }
+                        },
+                        notificationSlide: {
+                            '0%': { opacity: '0', transform: 'translateX(100%)' },
+                            '100%': { opacity: '1', transform: 'translateX(0)' }
+                        },
+                        loadingDots: {
+                            '0%, 80%, 100%': { transform: 'scale(0.8)', opacity: '0.5' },
+                            '40%': { transform: 'scale(1.2)', opacity: '1' }
+                        },
+                        progressFill: {
+                            '0%': { width: '0%' },
+                            '100%': { width: '100%' }
+                        },
+                        reveal: {
+                            '0%': { opacity: '0', transform: 'scale(0.8) rotate(-10deg)' },
+                            '100%': { opacity: '1', transform: 'scale(1) rotate(0deg)' }
+                        },
+                        particleFloat: {
+                            '0%, 100%': { transform: 'translateY(0px) rotate(0deg)', opacity: '0' },
+                            '10%, 90%': { opacity: '1' },
+                            '50%': { transform: 'translateY(-100px) rotate(180deg)' }
+                        }
+                    },
+                    colors: {
+                        'chat': {
+                            'bg': '#0f172a',
+                            'sidebar': '#1e293b', 
+                            'message': '#334155',
+                            'user': '#3b82f6',
+                            'assistant': '#10b981',
+                            'border': '#475569'
+                        },
+                        'glass': {
+                            'light': 'rgba(255, 255, 255, 0.1)',
+                            'medium': 'rgba(255, 255, 255, 0.15)',
+                            'strong': 'rgba(255, 255, 255, 0.2)'
+                        }
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'system-ui', 'sans-serif'],
+                        'mono': ['JetBrains Mono', 'Consolas', 'Monaco', 'monospace']
+                    },
+                    spacing: {
+                        '18': '4.5rem',
+                        '88': '22rem',
+                        '128': '32rem'
+                    },
+                    borderRadius: {
+                        '4xl': '2rem',
+                        '5xl': '2.5rem'
+                    },
+                    backdropBlur: {
+                        'xs': '2px',
+                        '4xl': '40px'
+                    },
+                    backgroundSize: {
+                        '300': '300% 300%',
+                        '400': '400% 400%'
+                    }
+                }
+            },
+            plugins: []
+        }
+    </script>
+    
+    <!-- Custom CSS for Advanced Effects -->
+    <style>
+        /* Font Loading */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+        
+        /* Smooth Scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 3px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.4);
+            border-radius: 3px;
+            transition: background 0.3s ease;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(59, 130, 246, 0.6);
+        }
+        
+        /* Glass Effect Utilities */
+        .glass-effect {
+            backdrop-filter: blur(16px);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .glass-effect-strong {
+            backdrop-filter: blur(24px);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+        }
+        
+        .glass-effect-subtle {
+            backdrop-filter: blur(12px);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        
+        /* Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .gradient-text-animated {
+            background: linear-gradient(45deg, #667eea, #764ba2, #f093fb, #4facfe, #00f2fe);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 6s ease-in-out infinite;
+        }
+        
+        /* Interactive Backgrounds */
+        .interactive-bg {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 25%, #334155 50%, #1e293b 75%, #0f172a 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 20s ease-in-out infinite;
+        }
+        
+        .mesh-bg {
+            background-image: radial-gradient(circle at 25% 25%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+                             radial-gradient(circle at 75% 75%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+                             radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.1) 0%, transparent 50%);
+        }
+        
+        /* Button Enhancements */
+        .btn-shimmer {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-shimmer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shimmer 2.5s infinite;
+        }
+        
+        .btn-glow:hover {
+            animation: glow 1s ease-in-out infinite alternate;
+        }
+        
+        /* Loading States */
+        .loading-skeleton {
+            background: linear-gradient(90deg, rgba(255,255,255,0.1) 25%, rgba(255,255,255,0.2) 50%, rgba(255,255,255,0.1) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        
+        /* Focus States */
+        .focus-ring:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1), 0 0 20px rgba(59, 130, 246, 0.2);
+        }
+        
+        /* Hover Effects */
+        .hover-lift {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .hover-glow:hover {
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.3);
+        }
+        
+        /* Message Bubbles */
+        .message-bubble {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .message-bubble::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shimmer 3s infinite;
+            animation-play-state: paused;
+        }
+        
+        .message-bubble:hover::before {
+            animation-play-state: running;
+        }
+        
+        /* Performance Optimizations */
+        .gpu-accelerated {
+            transform: translateZ(0);
+            will-change: transform;
+        }
+        
+        /* Accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+        
+        /* Dark Theme Overrides */
+        .dark .glass-effect {
+            background: rgba(17, 24, 39, 0.7);
+            border: 1px solid rgba(75, 85, 99, 0.2);
+        }
+        
+        .dark .glass-effect-strong {
+            background: rgba(17, 24, 39, 0.8);
+            border: 1px solid rgba(75, 85, 99, 0.3);
+        }
+        
+        /* Print Styles */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+    
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Preload Critical Resources -->
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" as="style">
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" as="style">
+</head>
+<body class="h-full font-inter antialiased transition-colors duration-300 overflow-x-hidden" 
+      th:class="${bodyClass != null ? bodyClass + ' h-full font-inter antialiased transition-colors duration-300 overflow-x-hidden' : 'h-full font-inter antialiased transition-colors duration-300 overflow-x-hidden'}">
+    
+    <!-- Global Loading Indicator -->
+    <div id="globalLoader" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center opacity-0 invisible transition-all duration-300">
+        <div class="text-center">
+            <div class="relative">
+                <div class="w-16 h-16 border-4 border-blue-200 rounded-full animate-spin border-t-blue-600 mx-auto mb-4"></div>
+                <div class="absolute inset-0 w-16 h-16 border-2 border-purple-200 rounded-full animate-ping mx-auto opacity-20"></div>
+            </div>
+            <p class="text-white font-medium">Loading...</p>
+        </div>
+    </div>
+    
+    <!-- Theme Toggle Button -->
+    <button id="themeToggle" 
+            class="no-print fixed top-6 right-6 z-50 p-4 rounded-2xl glass-effect-strong hover:glass-effect transition-all duration-500 shadow-2xl hover:scale-110 group gpu-accelerated"
+            title="Toggle theme"
+            aria-label="Toggle between light and dark theme">
+        <i class="fas fa-sun text-yellow-400 text-xl group-hover:rotate-180 transition-transform duration-500"></i>
+    </button>
+    
+    <!-- Skip to Content Link (Accessibility) -->
+    <a href="#main-content" 
+       class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-blue-600 focus:text-white focus:rounded-lg focus:shadow-lg">
+        Skip to main content
+    </a>
+    
+    <!-- Main Content Container -->
+    <div id="main-content" class="min-h-screen relative" th:replace="${content}">
+        <!-- Page content will be inserted here -->
+        <div class="flex items-center justify-center min-h-screen">
+            <div class="text-center">
+                <div class="w-20 h-20 bg-gradient-to-r from-blue-500 to-purple-500 rounded-3xl flex items-center justify-center mx-auto mb-6 animate-pulse-gentle">
+                    <i class="fas fa-robot text-white text-3xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-white mb-2">ChatGPT Clone</h1>
+                <p class="text-gray-400">Loading your experience...</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notification Container -->
+    <div id="notificationContainer" class="no-print fixed top-6 right-20 z-40 space-y-4 pointer-events-none">
+        <!-- Notifications will be inserted here dynamically -->
+    </div>
+    
+    <!-- Global Scripts -->
+    <script th:src="@{/js/app.js}"></script>
+    
+    <!-- Enhanced Global JavaScript -->
+    <script>
+        // 🚀 Enhanced Global App Management
+        class GlobalAppManager {
+            constructor() {
+                this.theme = localStorage.getItem('theme') || 'dark';
+                this.notifications = [];
+                this.init();
+            }
+            
+            init() {
+                this.setupTheme();
+                this.setupThemeToggle();
+                this.setupGlobalKeyboardShortcuts();
+                this.setupPerformanceOptimizations();
+                this.setupAccessibility();
+                this.setupErrorHandling();
+                this.hideGlobalLoader();
+                
+                console.log('🚀 Global App Manager initialized successfully!');
+            }
+            
+            // Theme Management
+            setupTheme() {
+                document.documentElement.classList.toggle('dark', this.theme === 'dark');
+                this.updateThemeIcon();
+            }
+            
+            setupThemeToggle() {
+                const themeToggle = document.getElementById('themeToggle');
+                if (themeToggle) {
+                    themeToggle.addEventListener('click', () => this.toggleTheme());
+                }
+            }
+            
+            toggleTheme() {
+                this.theme = this.theme === 'dark' ? 'light' : 'dark';
+                localStorage.setItem('theme', this.theme);
+                document.documentElement.classList.toggle('dark', this.theme === 'dark');
+                this.updateThemeIcon();
+                this.showThemeChangeEffect();
+                this.showNotification(`Switched to ${this.theme} theme`, 'success', 2000);
+            }
+            
+            updateThemeIcon() {
+                const themeToggle = document.getElementById('themeToggle');
+                if (themeToggle) {
+                    const icon = themeToggle.querySelector('i');
+                    if (icon) {
+                        icon.className = this.theme === 'dark' 
+                            ? 'fas fa-sun text-yellow-400 text-xl group-hover:rotate-180 transition-transform duration-500'
+                            : 'fas fa-moon text-slate-600 text-xl group-hover:rotate-180 transition-transform duration-500';
+                    }
+                }
+            }
+            
+            showThemeChangeEffect() {
+                const effect = document.createElement('div');
+                effect.className = 'fixed inset-0 pointer-events-none z-40 transition-opacity duration-500';
+                effect.style.background = this.theme === 'dark' 
+                    ? 'radial-gradient(circle, rgba(59,130,246,0.1) 0%, transparent 70%)'
+                    : 'radial-gradient(circle, rgba(251,191,36,0.1) 0%, transparent 70%)';
+                
+                document.body.appendChild(effect);
+                
+                setTimeout(() => {
+                    effect.style.opacity = '0';
+                    setTimeout(() => effect.remove(), 500);
+                }, 200);
+            }
+            
+            // Global Keyboard Shortcuts
+            setupGlobalKeyboardShortcuts() {
+                document.addEventListener('keydown', (e) => {
+                    // Ctrl/Cmd + K: Focus search (if exists)
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                        e.preventDefault();
+                        const searchInput = document.querySelector('input[type="search"], input[placeholder*="search" i], #chatSearch');
+                        if (searchInput) {
+                            searchInput.focus();
+                            searchInput.select();
+                        }
+                    }
+                    
+                    // Ctrl/Cmd + /: Show keyboard shortcuts
+                    if ((e.ctrlKey || e.metaKey) && e.key === '/') {
+                        e.preventDefault();
+                        this.showKeyboardShortcuts();
+                    }
+                    
+                    // Escape: Close modals and overlays
+                    if (e.key === 'Escape') {
+                        this.closeModals();
+                    }
+                    
+                    // Ctrl/Cmd + T: Toggle theme
+                    if ((e.ctrlKey || e.metaKey) && e.key === 't') {
+                        e.preventDefault();
+                        this.toggleTheme();
+                    }
+                });
+            }
+            
+            closeModals() {
+                // Close any open modals, overlays, etc.
+                const modals = document.querySelectorAll('.fixed[class*="z-"], .modal, .overlay');
+                modals.forEach(modal => {
+                    if (modal.id !== 'themeToggle' && modal.id !== 'notificationContainer') {
+                        modal.remove();
+                    }
+                });
+            }
+            
+            showKeyboardShortcuts() {
+                const shortcuts = [
+                    { key: 'Ctrl/Cmd + K', action: 'Focus search' },
+                    { key: 'Ctrl/Cmd + T', action: 'Toggle theme' },
+                    { key: 'Ctrl/Cmd + /', action: 'Show shortcuts' },
+                    { key: 'Escape', action: 'Close modals' },
+                    { key: 'Enter', action: 'Send message (in chat)' },
+                    { key: 'Shift + Enter', action: 'New line (in chat)' }
+                ];
+                
+                this.showModal('Keyboard Shortcuts', shortcuts.map(s => 
+                    `<div class="flex justify-between items-center py-2">
+                        <span class="text-gray-300">${s.action}</span>
+                        <kbd class="px-2 py-1 bg-gray-700 rounded text-sm">${s.key}</kbd>
+                    </div>`
+                ).join(''));
+            }
+            
+            // Performance Optimizations
+            setupPerformanceOptimizations() {
+                // Lazy loading for images
+                if ('IntersectionObserver' in window) {
+                    const imageObserver = new IntersectionObserver((entries) => {
+                        entries.forEach(entry => {
+                            if (entry.isIntersecting) {
+                                const img = entry.target;
+                                img.src = img.dataset.src;
+                                img.classList.remove('lazy');
+                                imageObserver.unobserve(img);
+                            }
+                        });
+                    });
+                    
+                    document.querySelectorAll('img[data-src]').forEach(img => {
+                        imageObserver.observe(img);
+                    });
+                }
+                
+                // Preload critical resources
+                this.preloadCriticalResources();
+            }
+            
+            preloadCriticalResources() {
+                const criticalResources = [
+                    '/js/chat.js',
+                    'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap'
+                ];
+                
+                criticalResources.forEach(resource => {
+                    const link = document.createElement('link');
+                    link.rel = 'preload';
+                    link.href = resource;
+                    link.as = resource.endsWith('.js') ? 'script' : 'style';
+                    document.head.appendChild(link);
+                });
+            }
+            
+            // Accessibility Enhancements
+            setupAccessibility() {
+                // Add focus indicators for keyboard navigation
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Tab') {
+                        document.body.classList.add('keyboard-navigation');
+                    }
+                });
+                
+                document.addEventListener('mousedown', () => {
+                    document.body.classList.remove('keyboard-navigation');
+                });
+                
+                // Announce page changes to screen readers
+                this.announcePageChange();
+            }
+            
+            announcePageChange() {
+                const announcement = document.createElement('div');
+                announcement.setAttribute('aria-live', 'polite');
+                announcement.setAttribute('aria-atomic', 'true');
+                announcement.className = 'sr-only';
+                announcement.textContent = `Page loaded: ${document.title}`;
+                document.body.appendChild(announcement);
+                
+                setTimeout(() => announcement.remove(), 1000);
+            }
+            
+            // Error Handling
+            setupErrorHandling() {
+                window.addEventListener('error', (e) => {
+                    console.error('Global error:', e.error);
+                    this.showNotification('An unexpected error occurred', 'error');
+                });
+                
+                window.addEventListener('unhandledrejection', (e) => {
+                    console.error('Unhandled promise rejection:', e.reason);
+                    this.showNotification('Connection error occurred', 'error');
+                });
+            }
+            
+            // Global Loader
+            showGlobalLoader(message = 'Loading...') {
+                const loader = document.getElementById('globalLoader');
+                if (loader) {
+                    loader.querySelector('p').textContent = message;
+                    loader.classList.remove('opacity-0', 'invisible');
+                }
+            }
+            
+            hideGlobalLoader() {
+                const loader = document.getElementById('globalLoader');
+                if (loader) {
+                    setTimeout(() => {
+                        loader.classList.add('opacity-0', 'invisible');
+                    }, 100);
+                }
+            }
+            
+            // Enhanced Notifications
+            showNotification(message, type = 'info', duration = 4000) {
+                const container = document.getElementById('notificationContainer');
+                if (!container) return;
+                
+                const notification = this.createNotification(message, type);
+                container.appendChild(notification);
+                
+                // Animate in
+                setTimeout(() => {
+                    notification.classList.remove('translate-x-full', 'opacity-0');
+                }, 100);
+                
+                // Auto remove
+                const timeoutId = setTimeout(() => {
+                    this.removeNotification(notification);
+                }, duration);
+                
+                // Store for manual removal
+                notification.dataset.timeoutId = timeoutId;
+                this.notifications.push(notification);
+            }
+            
+            createNotification(message, type) {
+                const notification = document.createElement('div');
+                notification.className = `transform translate-x-full opacity-0 transition-all duration-300 ease-out pointer-events-auto`;
+                
+                const styles = {
+                    success: 'bg-green-500/90 border-green-400 text-white',
+                    error: 'bg-red-500/90 border-red-400 text-white',
+                    warning: 'bg-yellow-500/90 border-yellow-400 text-black',
+                    info: 'bg-blue-500/90 border-blue-400 text-white'
+                };
+                
+                const icons = {
+                    success: 'fa-check-circle',
+                    error: 'fa-exclamation-circle',
+                    warning: 'fa-exclamation-triangle',
+                    info: 'fa-info-circle'
+                };
+                
+                notification.innerHTML = `
+                    <div class="backdrop-blur-md rounded-2xl border ${styles[type]} px-6 py-4 shadow-2xl max-w-sm">
+                        <div class="flex items-start space-x-3">
+                            <i class="fas ${icons[type]} text-lg flex-shrink-0 mt-0.5"></i>
+                            <div class="flex-1">
+                                <p class="font-medium leading-relaxed">${message}</p>
+                            </div>
+                            <button onclick="globalApp.removeNotification(this.closest('[class*=translate]'))" 
+                                    class="ml-2 hover:opacity-70 transition-opacity flex-shrink-0">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                return notification;
+            }
+            
+            removeNotification(notification) {
+                if (!notification) return;
+                
+                // Clear timeout
+                const timeoutId = notification.dataset.timeoutId;
+                if (timeoutId) {
+                    clearTimeout(parseInt(timeoutId));
+                }
+                
+                // Animate out
+                notification.classList.add('translate-x-full', 'opacity-0');
+                
+                setTimeout(() => {
+                    if (notification.parentElement) {
+                        notification.remove();
+                    }
+                    
+                    // Remove from array
+                    this.notifications = this.notifications.filter(n => n !== notification);
+                }, 300);
+            }
+            
+            // Modal System
+            showModal(title, content, options = {}) {
+                const modal = document.createElement('div');
+                modal.className = 'fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center animate-fade-in p-4';
+                
+                modal.innerHTML = `
+                    <div class="glass-effect-strong rounded-3xl p-8 max-w-2xl w-full max-h-[80vh] overflow-y-auto animate-scale-in">
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="text-2xl font-bold text-white">${title}</h2>
+                            <button onclick="this.closest('.fixed').remove()" 
+                                    class="p-2 hover:bg-white/10 rounded-xl transition-colors">
+                                <i class="fas fa-times text-gray-400"></i>
+                            </button>
+                        </div>
+                        <div class="text-gray-300 space-y-4">
+                            ${content}
+                        </div>
+                        ${options.actions ? `
+                            <div class="flex justify-end space-x-4 mt-8">
+                                ${options.actions}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+                
+                document.body.appendChild(modal);
+                
+                // Close on backdrop click
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.remove();
+                    }
+                });
+                
+                return modal;
+            }
+        }
+        
+        // Initialize Global App Manager
+        let globalApp;
+        document.addEventListener('DOMContentLoaded', () => {
+            globalApp = new GlobalAppManager();
+            
+            // Make globally available
+            window.globalApp = globalApp;
+            
+            // Enhanced page entrance animations
+            const animatedElements = document.querySelectorAll('[class*="animate-"]');
+            animatedElements.forEach((el, index) => {
+                if (!el.style.animationDelay) {
+                    el.style.animationDelay = `${index * 0.1}s`;
+                }
+            });
+        });
+        
+        // Performance monitoring
+        if ('performance' in window) {
+            window.addEventListener('load', () => {
+                setTimeout(() => {
+                    const perfData = performance.getEntriesByType('navigation')[0];
+                    const loadTime = perfData.loadEventEnd - perfData.loadEventStart;
+                    console.log(`⚡ Page loaded in ${loadTime.toFixed(2)}ms`);
+                }, 0);
+            });
+        }
+        
+        console.log('🚀 Enhanced Base Layout JavaScript loaded successfully!');
+    </script>
+    
+    <!-- Additional Page-Specific Scripts -->
+    <th:block th:if="${scripts}">
+        <th:block th:each="script : ${scripts}">
+            <script th:src="@{${script}}"></script>
+        </th:block>
+    </th:block>
+    
+    <!-- Analytics (placeholder for future use) -->
+    <!-- <script>
+        // Add your analytics code here
+        // Google Analytics, Plausible, etc.
+    </script> -->
+</body>
+</html>

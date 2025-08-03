@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offline - ChatGPT Clone</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .interactive-bg {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            background-size: 200% 200%;
+            animation: gradientShift 15s ease-in-out infinite;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+    </style>
+</head>
+<body class="min-h-screen interactive-bg text-white font-sans antialiased flex items-center justify-center">
+    <div class="max-w-2xl mx-auto text-center p-8">
+        <!-- Offline Icon -->
+        <div class="mb-8">
+            <div class="relative inline-block">
+                <div class="w-32 h-32 bg-gradient-to-r from-gray-600 to-gray-700 rounded-full flex items-center justify-center mx-auto shadow-2xl">
+                    <i class="fas fa-wifi text-5xl text-gray-300"></i>
+                    <div class="absolute top-4 right-4 w-8 h-8 bg-red-500 rounded-full flex items-center justify-center">
+                        <i class="fas fa-times text-white text-sm"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Title -->
+        <h1 class="text-4xl lg:text-6xl font-black mb-6 leading-tight">
+            <span class="gradient-text">You're Offline</span>
+        </h1>
+        
+        <!-- Description -->
+        <p class="text-xl text-gray-300 mb-8 leading-relaxed">
+            No internet connection detected. Some features may not be available while offline.
+        </p>
+        
+        <!-- Offline Features -->
+        <div class="bg-gray-800/50 backdrop-blur rounded-2xl p-6 border border-gray-700/50 mb-8">
+            <h2 class="text-2xl font-bold mb-4 gradient-text">Available Offline</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
+                <div class="flex items-start space-x-3">
+                    <i class="fas fa-check-circle text-green-400 mt-1"></i>
+                    <span class="text-gray-300">Browse cached conversations</span>
+                </div>
+                <div class="flex items-start space-x-3">
+                    <i class="fas fa-check-circle text-green-400 mt-1"></i>
+                    <span class="text-gray-300">Read previous messages</span>
+                </div>
+                <div class="flex items-start space-x-3">
+                    <i class="fas fa-times-circle text-red-400 mt-1"></i>
+                    <span class="text-gray-400">Send new messages</span>
+                </div>
+                <div class="flex items-start space-x-3">
+                    <i class="fas fa-times-circle text-red-400 mt-1"></i>
+                    <span class="text-gray-400">Create new chats</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Actions -->
+        <div class="space-y-4">
+            <button onclick="checkConnection()" 
+                    class="w-full px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 rounded-2xl font-bold text-lg transition-all duration-300 transform hover:scale-105 shadow-xl">
+                <i class="fas fa-sync-alt mr-3"></i>
+                Check Connection
+            </button>
+            
+            <button onclick="goHome()" 
+                    class="w-full px-8 py-4 bg-gray-700 hover:bg-gray-600 rounded-2xl font-bold text-lg transition-all duration-300">
+                <i class="fas fa-home mr-3"></i>
+                Go to Home
+            </button>
+        </div>
+        
+        <!-- Status -->
+        <div class="mt-8 p-4 bg-blue-500/10 border border-blue-500/20 rounded-xl">
+            <p class="text-blue-300 text-sm">
+                <i class="fas fa-info-circle mr-2"></i>
+                Your data is safely stored locally and will sync when connection is restored.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Check connection status
+        function checkConnection() {
+            if (navigator.onLine) {
+                // Connection restored
+                window.location.reload();
+            } else {
+                // Still offline
+                const button = event.target;
+                const originalText = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-times mr-3"></i>Still Offline';
+                button.classList.add('bg-red-600');
+                button.classList.remove('bg-gradient-to-r', 'from-blue-600', 'to-purple-600');
+                
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                    button.classList.remove('bg-red-600');
+                    button.classList.add('bg-gradient-to-r', 'from-blue-600', 'to-purple-600');
+                }, 2000);
+            }
+        }
+        
+        // Go to home page
+        function goHome() {
+            window.location.href = '/';
+        }
+        
+        // Listen for connection changes
+        window.addEventListener('online', () => {
+            console.log('🌐 Connection restored');
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-6 right-6 bg-green-500/90 backdrop-blur-md text-white px-6 py-3 rounded-xl shadow-xl border border-green-400/50 z-50';
+            notification.innerHTML = `
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-wifi text-green-300"></i>
+                    <span class="font-medium">Connection restored!</span>
+                    <button onclick="window.location.reload()" class="ml-4 px-3 py-1 bg-white/20 rounded-lg hover:bg-white/30 transition-colors">
+                        Reload
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(notification);
+            
+            // Auto-reload after 3 seconds
+            setTimeout(() => {
+                window.location.reload();
+            }, 3000);
+        });
+        
+        window.addEventListener('offline', () => {
+            console.log('📴 Connection lost');
+        });
+        
+        console.log('📴 Offline page loaded successfully!');
+    </script>
+</body>
+</html>

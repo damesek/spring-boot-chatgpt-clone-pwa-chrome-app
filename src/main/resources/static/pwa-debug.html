@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PWA Debug - ChatGPT Clone</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#3b82f6">
+</head>
+<body class="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white p-8">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-4xl font-bold mb-8 flex items-center">
+            <i class="fas fa-tools text-blue-400 mr-4"></i>
+            PWA Debug Tool
+        </h1>
+        
+        <div class="grid gap-6">
+            <!-- PWA Install Status -->
+            <div class="bg-gray-800/50 backdrop-blur rounded-2xl p-6 border border-gray-700/50">
+                <h2 class="text-xl font-semibold mb-4">
+                    <i class="fas fa-download text-green-400 mr-3"></i>
+                    PWA Install Status
+                </h2>
+                <div id="pwa-status" class="space-y-2">
+                    <p>Loading...</p>
+                </div>
+                <button id="manual-install" class="mt-4 px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg font-medium transition-colors hidden">
+                    <i class="fas fa-download mr-2"></i>
+                    Manual Install
+                </button>
+            </div>
+            
+            <!-- Service Worker Status -->
+            <div class="bg-gray-800/50 backdrop-blur rounded-2xl p-6 border border-gray-700/50">
+                <h2 class="text-xl font-semibold mb-4">
+                    <i class="fas fa-cog text-purple-400 mr-3"></i>
+                    Service Worker Status
+                </h2>
+                <div id="sw-status" class="space-y-2">
+                    <p>Loading...</p>
+                </div>
+            </div>
+            
+            <!-- Manifest Status -->
+            <div class="bg-gray-800/50 backdrop-blur rounded-2xl p-6 border border-gray-700/50">
+                <h2 class="text-xl font-semibold mb-4">
+                    <i class="fas fa-file-code text-yellow-400 mr-3"></i>
+                    Manifest Status
+                </h2>
+                <div id="manifest-status" class="space-y-2">
+                    <p>Loading...</p>
+                </div>
+            </div>
+            
+            <!-- Browser Compatibility -->
+            <div class="bg-gray-800/50 backdrop-blur rounded-2xl p-6 border border-gray-700/50">
+                <h2 class="text-xl font-semibold mb-4">
+                    <i class="fas fa-globe text-red-400 mr-3"></i>
+                    Browser Compatibility
+                </h2>
+                <div id="browser-info" class="space-y-2">
+                    <p>Loading...</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-8 flex space-x-4">
+            <a href="/" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-xl font-medium transition-colors">
+                <i class="fas fa-home mr-2"></i>Home
+            </a>
+            <button onclick="window.location.reload()" class="px-6 py-3 bg-gray-700 hover:bg-gray-600 rounded-xl font-medium transition-colors">
+                <i class="fas fa-sync mr-2"></i>Refresh
+            </button>
+        </div>
+    </div>
+    
+    <script>
+        let deferredPrompt = null;
+        
+        // PWA Install Manager for Debug
+        window.addEventListener('beforeinstallprompt', (e) => {
+            console.log('PWA install prompt triggered');
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            document.getElementById('manual-install').classList.remove('hidden');
+            updatePWAStatus('✅ Install prompt available - Ready to install!', 'text-green-400');
+        });
+        
+        // Manual install handler
+        document.getElementById('manual-install').addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                updatePWAStatus(`Install ${outcome}: ${outcome === 'accepted' ? '✅' : '❌'}`, 
+                               outcome === 'accepted' ? 'text-green-400' : 'text-red-400');
+                deferredPrompt = null;
+            }
+        });
+        
+        // App installed handler
+        window.addEventListener('appinstalled', () => {
+            updatePWAStatus('✅ App installed successfully!', 'text-green-400');
+            document.getElementById('manual-install').classList.add('hidden');
+        });
+        
+        // Check PWA status
+        function checkPWAStatus() {
+            const status = [];
+            
+            // Check if running in standalone mode
+            if (window.matchMedia('(display-mode: standalone)').matches) {
+                status.push('✅ Running in standalone mode');
+            } else if (window.navigator.standalone === true) {
+                status.push('✅ Running in iOS standalone mode');
+            } else {
+                status.push('📱 Running in browser mode');
+            }
+            
+            // Check if install prompt was intercepted
+            if (deferredPrompt) {
+                status.push('✅ Install prompt available');
+            } else {
+                status.push('⏳ Waiting for install prompt...');
+            }
+            
+            // Check HTTPS
+            if (location.protocol === 'https:' || location.hostname === 'localhost') {
+                status.push('✅ Secure context (HTTPS/localhost)');
+            } else {
+                status.push('❌ Not secure context - PWA requires HTTPS');
+            }
+            
+            updatePWAStatus(status.join('<br>'));
+        }
+        
+        // Check Service Worker
+        async function checkServiceWorker() {
+            const status = [];
+            
+            if ('serviceWorker' in navigator) {
+                status.push('✅ Service Worker supported by browser');
+                
+                try {
+                    const registration = await navigator.serviceWorker.register('/sw.js');
+                    status.push('✅ Service Worker registered successfully');
+                    status.push(`📍 Scope: ${registration.scope}`);
+                    
+                    if (registration.active) {
+                        status.push('✅ Service Worker is active');
+                    } else if (registration.installing) {
+                        status.push('⏳ Service Worker is installing...');
+                    } else if (registration.waiting) {
+                        status.push('⏳ Service Worker is waiting...');
+                    }
+                    
+                } catch (error) {
+                    status.push(`❌ Service Worker registration failed: ${error.message}`);
+                }
+            } else {
+                status.push('❌ Service Worker not supported by browser');
+            }
+            
+            document.getElementById('sw-status').innerHTML = status.join('<br>');
+        }
+        
+        // Check Manifest
+        async function checkManifest() {
+            const status = [];
+            
+            try {
+                const response = await fetch('/manifest.json');
+                if (response.ok) {
+                    const manifest = await response.json();
+                    status.push('✅ Manifest found and valid');
+                    status.push(`📝 Name: ${manifest.name || manifest.short_name}`);
+                    status.push(`🎨 Theme: ${manifest.theme_color}`);
+                    status.push(`📱 Display: ${manifest.display}`);
+                    status.push(`🏠 Start URL: ${manifest.start_url}`);
+                    status.push(`🖼️ Icons: ${manifest.icons ? manifest.icons.length : 0} provided`);
+                } else {
+                    status.push(`❌ Manifest not found (${response.status})`);
+                }
+            } catch (error) {
+                status.push(`❌ Manifest error: ${error.message}`);
+            }
+            
+            document.getElementById('manifest-status').innerHTML = status.join('<br>');
+        }
+        
+        // Check Browser Info
+        function checkBrowserInfo() {
+            const ua = navigator.userAgent;
+            const status = [];
+            
+            status.push(`🌐 User Agent: ${navigator.userAgent}`);
+            status.push(`📱 Platform: ${navigator.platform}`);
+            status.push(`🔧 Vendor: ${navigator.vendor}`);
+            
+            // PWA support check
+            if (ua.includes('Chrome')) {
+                status.push('✅ Chrome detected - Full PWA support');
+            } else if (ua.includes('Firefox')) {
+                status.push('⚠️ Firefox detected - Limited PWA support');
+            } else if (ua.includes('Safari')) {
+                status.push('⚠️ Safari detected - Limited PWA support');
+            } else if (ua.includes('Edge')) {
+                status.push('✅ Edge detected - Full PWA support');
+            } else {
+                status.push('❓ Unknown browser - PWA support may vary');
+            }
+            
+            // Check screen size
+            status.push(`📏 Screen: ${screen.width}x${screen.height}`);
+            status.push(`🖥️ Viewport: ${window.innerWidth}x${window.innerHeight}`);
+            
+            document.getElementById('browser-info').innerHTML = status.join('<br>');
+        }
+        
+        function updatePWAStatus(message, className = '') {
+            const element = document.getElementById('pwa-status');
+            element.innerHTML = message;
+            if (className) {
+                element.className = `space-y-2 ${className}`;
+            }
+        }
+        
+        // Initialize checks
+        document.addEventListener('DOMContentLoaded', () => {
+            checkPWAStatus();
+            checkServiceWorker();
+            checkManifest();
+            checkBrowserInfo();
+            
+            // Recheck PWA status every 2 seconds
+            setInterval(checkPWAStatus, 2000);
+        });
+        
+        console.log('🔧 PWA Debug Tool loaded');
+    </script>
+</body>
+</html>

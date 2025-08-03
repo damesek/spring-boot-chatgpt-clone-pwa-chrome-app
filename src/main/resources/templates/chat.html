@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${chat.title + ' - ' + appName}">Chat - ChatGPT Clone</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- PWA and iOS Meta Tags -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#3b82f6">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ChatGPT Clone">
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="/apple-touch-icon-120x120.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="/apple-touch-icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="/apple-touch-icon-167x167.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-180x180.png">
+    <link rel="apple-touch-icon-precomposed" href="/apple-touch-icon-precomposed.png">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="shortcut icon" href="/favicon.ico">
+    
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                        'slide-up': 'slideUp 0.4s ease-out',
+                        'slide-in-left': 'slideInLeft 0.4s ease-out',
+                        'slide-in-right': 'slideInRight 0.4s ease-out',
+                        'message-appear': 'messageAppear 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
+                        'typing-dots': 'typingDots 1.4s infinite ease-in-out',
+                        'pulse-gentle': 'pulseGentle 2s ease-in-out infinite',
+                        'bounce-gentle': 'bounceGentle 2s ease-in-out infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                        'shimmer': 'shimmer 2s ease-in-out infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                        'rotate-slow': 'rotateSlow 8s linear infinite'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        },
+                        slideInLeft: {
+                            '0%': { transform: 'translateX(-20px)', opacity: '0' },
+                            '100%': { transform: 'translateX(0)', opacity: '1' }
+                        },
+                        slideInRight: {
+                            '0%': { transform: 'translateX(20px)', opacity: '0' },
+                            '100%': { transform: 'translateX(0)', opacity: '1' }
+                        },
+                        messageAppear: {
+                            '0%': { transform: 'translateY(20px) scale(0.95)', opacity: '0' },
+                            '100%': { transform: 'translateY(0) scale(1)', opacity: '1' }
+                        },
+                        typingDots: {
+                            '0%, 80%, 100%': { transform: 'scale(0.8)', opacity: '0.5' },
+                            '40%': { transform: 'scale(1.2)', opacity: '1' }
+                        },
+                        pulseGentle: {
+                            '0%, 100%': { opacity: '0.8' },
+                            '50%': { opacity: '1' }
+                        },
+                        bounceGentle: {
+                            '0%, 20%, 50%, 80%, 100%': { transform: 'translateY(0)' },
+                            '40%': { transform: 'translateY(-8px)' },
+                            '60%': { transform: 'translateY(-4px)' }
+                        },
+                        glow: {
+                            '0%': { boxShadow: '0 0 20px rgba(59, 130, 246, 0.3)' },
+                            '100%': { boxShadow: '0 0 40px rgba(59, 130, 246, 0.6)' }
+                        },
+                        shimmer: {
+                            '0%': { transform: 'translateX(-100%)' },
+                            '100%': { transform: 'translateX(100%)' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' }
+                        },
+                        rotateSlow: {
+                            '0%': { transform: 'rotate(0deg)' },
+                            '100%': { transform: 'rotate(360deg)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        .message-user {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            border-radius: 24px 24px 8px 24px;
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .message-user::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shimmer 3s infinite;
+        }
+        
+        .message-assistant {
+            background: linear-gradient(135deg, #1f2937 0%, #374151 100%);
+            border-radius: 24px 24px 24px 8px;
+            border: 1px solid rgba(75, 85, 99, 0.3);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .message-assistant::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shimmer 4s infinite;
+        }
+        
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6b7280, #9ca3af);
+            animation: typingDots 1.4s infinite ease-in-out;
+        }
+        
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        .typing-dot:nth-child(3) { animation-delay: 0s; }
+        
+        .glass-effect {
+            backdrop-filter: blur(20px);
+            background: rgba(17, 24, 39, 0.7);
+            border: 1px solid rgba(75, 85, 99, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .glass-effect-strong {
+            backdrop-filter: blur(25px);
+            background: rgba(17, 24, 39, 0.8);
+            border: 1px solid rgba(75, 85, 99, 0.3);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+        }
+        
+        .chat-scroll {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(59, 130, 246, 0.5) transparent;
+        }
+        
+        .chat-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .chat-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.5);
+            border-radius: 3px;
+        }
+        
+        .chat-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(59, 130, 246, 0.7);
+        }
+        
+        .sidebar-item {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .sidebar-item:hover {
+            transform: translateX(5px);
+            background: rgba(59, 130, 246, 0.1);
+        }
+        
+        .message-actions {
+            transition: all 0.3s ease;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .interactive-bg {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            background-size: 200% 200%;
+            animation: gradientShift 15s ease-in-out infinite;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .input-focus-ring {
+            transition: all 0.3s ease;
+        }
+        
+        .input-focus-ring:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1), 0 0 20px rgba(59, 130, 246, 0.2);
+        }
+        
+        .floating-particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(59, 130, 246, 0.3);
+            border-radius: 50%;
+            animation: particleFloat 8s linear infinite;
+        }
+        
+        @keyframes particleFloat {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+        
+        .hover-lift {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+    </style>
+    
+    <!-- Hidden chat data for JavaScript -->
+    <div id="chatData" style="display: none;" th:data-chat-id="${chat.id}"></div>
+</head>
+<body class="h-full interactive-bg text-white font-sans antialiased overflow-hidden">
+    
+    <!-- Floating Particles Background -->
+    <div class="floating-particles">
+        <div class="particle" style="left: 10%; animation-delay: 0s;"></div>
+        <div class="particle" style="left: 20%; animation-delay: -2s;"></div>
+        <div class="particle" style="left: 30%; animation-delay: -4s;"></div>
+        <div class="particle" style="left: 40%; animation-delay: -6s;"></div>
+        <div class="particle" style="left: 50%; animation-delay: -8s;"></div>
+        <div class="particle" style="left: 60%; animation-delay: -10s;"></div>
+        <div class="particle" style="left: 70%; animation-delay: -12s;"></div>
+        <div class="particle" style="left: 80%; animation-delay: -14s;"></div>
+        <div class="particle" style="left: 90%; animation-delay: -16s;"></div>
+    </div>
+    
+    <!-- Mobile Header -->
+    <header class="lg:hidden glass-effect-strong border-b border-gray-700/50 p-4 flex items-center justify-between relative z-50 animate-slide-up">
+        <button onclick="toggleSidebar()" class="p-3 hover:bg-white/10 rounded-xl transition-all duration-300 hover:scale-105">
+            <i class="fas fa-bars text-xl"></i>
+        </button>
+        <h1 class="font-bold truncate mx-4 gradient-text text-lg" th:text="${chat.title}">Chat Title</h1>
+        <button onclick="window.location.href='/'" class="p-3 hover:bg-white/10 rounded-xl transition-all duration-300 hover:scale-105">
+            <i class="fas fa-home text-xl"></i>
+        </button>
+    </header>
+    
+    <!-- Main Layout -->
+    <div class="flex h-full lg:h-screen">
+        
+        <!-- Enhanced Sidebar -->
+        <aside id="sidebar" class="fixed lg:relative inset-y-0 left-0 z-40 w-80 lg:w-72 xl:w-80 transform -translate-x-full lg:translate-x-0 transition-transform duration-500 ease-out">
+            <div class="h-full glass-effect-strong border-r border-gray-700/50 flex flex-col backdrop-blur-3xl">
+                
+                <!-- Sidebar Header -->
+                <div class="p-6 border-b border-gray-700/50 animate-slide-in-left">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-2xl font-bold">
+                            <span class="gradient-text">ChatGPT</span>
+                            <span class="text-white/90"> Clone</span>
+                        </h2>
+                        <button onclick="toggleSidebar()" class="lg:hidden p-2 hover:bg-white/10 rounded-xl transition-all duration-300 group">
+                            <i class="fas fa-times group-hover:rotate-90 transition-transform duration-300"></i>
+                        </button>
+                    </div>
+                    <p class="text-sm text-gray-400 mt-2">AI-Powered Conversations</p>
+                </div>
+                
+                <!-- New Chat Button -->
+                <div class="p-4 border-b border-gray-700/30 animate-slide-in-left" style="animation-delay: 0.1s;">
+                    <button onclick="createNewChat()" 
+                            class="w-full p-4 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 rounded-2xl font-bold transition-all duration-300 transform hover:scale-105 shadow-xl hover:shadow-blue-500/25 group relative overflow-hidden">
+                        <!-- Button shine effect -->
+                        <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent transform -skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-700"></div>
+                        <i class="fas fa-plus mr-3 group-hover:rotate-180 transition-transform duration-300 relative z-10"></i>
+                        <span class="relative z-10">New Chat</span>
+                    </button>
+                </div>
+                
+                <!-- Chat Search -->
+                <div class="p-4 border-b border-gray-700/30 animate-slide-in-left" style="animation-delay: 0.2s;">
+                    <div class="relative">
+                        <input type="text" 
+                               id="chatSearch" 
+                               placeholder="Search conversations..." 
+                               class="w-full bg-gray-800/50 border border-gray-600/50 rounded-xl px-4 py-3 pl-11 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-sm">
+                        <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                </div>
+                
+                <!-- Chat List -->
+                <div class="flex-1 overflow-y-auto chat-scroll p-4 space-y-2" id="chatList">
+                    <div class="text-center text-gray-400 py-12 animate-pulse-gentle">
+                        <div class="relative inline-block mb-4">
+                            <i class="fas fa-comments text-4xl animate-float"></i>
+                            <div class="absolute -top-1 -right-1 w-3 h-3 bg-blue-400 rounded-full animate-ping"></div>
+                        </div>
+                        <p class="font-medium">Loading conversations...</p>
+                        <p class="text-sm text-gray-500 mt-1">Please wait</p>
+                    </div>
+                </div>
+                
+                <!-- Sidebar Footer -->
+                <div class="p-4 border-t border-gray-700/50 animate-slide-in-left" style="animation-delay: 0.3s;">
+                    <div class="glass-effect rounded-xl p-4 text-center">
+                        <div class="flex items-center justify-center space-x-2 mb-2">
+                            <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                            <span class="text-xs text-gray-400">System Online</span>
+                        </div>
+                        <p class="text-xs text-gray-500">Powered by <span class="text-blue-400 font-medium">Spring AI</span></p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Sidebar Overlay for Mobile -->
+        <div id="sidebarOverlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 lg:hidden opacity-0 invisible transition-all duration-500"></div>
+        
+        <!-- Main Chat Area -->
+        <main class="flex-1 flex flex-col h-full lg:h-screen relative">
+            
+            <!-- Desktop Chat Header -->
+            <header class="hidden lg:flex glass-effect-strong border-b border-gray-700/50 p-6 items-center justify-between animate-slide-up relative z-20">
+                <div class="flex items-center space-x-4">
+                    <div class="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-500 rounded-2xl flex items-center justify-center shadow-lg animate-pulse-gentle">
+                        <i class="fas fa-robot text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-white" th:text="${chat.title}">Chat Title</h1>
+                        <p class="text-sm text-gray-400 flex items-center">
+                            <i class="fas fa-circle text-green-400 text-xs mr-2 animate-pulse"></i>
+                            AI Assistant ready to help
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-3">
+                    <button onclick="editChatTitle()" 
+                            class="p-3 hover:bg-white/10 rounded-xl transition-all duration-300 hover:scale-105 group" title="Edit title">
+                        <i class="fas fa-edit group-hover:text-blue-400 transition-colors"></i>
+                    </button>
+                    <button onclick="exportChat()" 
+                            class="p-3 hover:bg-white/10 rounded-xl transition-all duration-300 hover:scale-105 group" title="Export chat">
+                        <i class="fas fa-download group-hover:text-green-400 transition-colors"></i>
+                    </button>
+                    <button onclick="window.location.href='/'" 
+                            class="p-3 hover:bg-white/10 rounded-xl transition-all duration-300 hover:scale-105 group" title="Home">
+                        <i class="fas fa-home group-hover:text-purple-400 transition-colors"></i>
+                    </button>
+                </div>
+            </header>
+            
+            <!-- Messages Container -->
+            <div id="messagesContainer" class="flex-1 overflow-y-auto chat-scroll p-4 lg:p-8 space-y-6 relative z-10">
+                
+                <!-- Welcome Message -->
+                <div class="text-center py-16 animate-fade-in">
+                    <div class="relative inline-block mb-8">
+                        <div class="w-20 h-20 bg-gradient-to-r from-blue-500 to-purple-500 rounded-3xl flex items-center justify-center mx-auto shadow-2xl animate-float">
+                            <i class="fas fa-robot text-white text-3xl"></i>
+                        </div>
+                        <div class="absolute -top-2 -right-2 w-6 h-6 bg-green-400 rounded-full animate-bounce-gentle"></div>
+                    </div>
+                    
+                    <h2 class="text-3xl lg:text-4xl font-bold mb-4 gradient-text">How can I help you today?</h2>
+                    <p class="text-xl text-gray-400 max-w-2xl mx-auto leading-relaxed">
+                        I'm here to assist you with questions, creative writing, analysis, coding, and much more. 
+                        Let's start an amazing conversation!
+                    </p>
+                </div>
+                
+                <!-- Enhanced Sample Prompts -->
+                <div id="samplePrompts" class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto animate-fade-in" style="animation-delay: 0.3s;">
+                    <button onclick="sendSampleMessage('Explain a complex topic in simple terms')" 
+                            class="group p-6 glass-effect hover:bg-white/10 rounded-2xl text-left transition-all duration-500 hover-lift hover:border-yellow-400/30 relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-r from-yellow-500/5 to-orange-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                        <div class="relative z-10">
+                            <div class="w-12 h-12 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+                                <i class="fas fa-lightbulb text-yellow-400 text-xl group-hover:animate-pulse"></i>
+                            </div>
+                            <h3 class="font-bold text-lg mb-2 group-hover:text-yellow-400 transition-colors">Explain Complex Topics</h3>
+                            <p class="text-sm text-gray-400 group-hover:text-gray-300 transition-colors">Break down difficult concepts into simple, understandable explanations</p>
+                        </div>
+                    </button>
+                    
+                    <button onclick="sendSampleMessage('Help me brainstorm creative ideas')" 
+                            class="group p-6 glass-effect hover:bg-white/10 rounded-2xl text-left transition-all duration-500 hover-lift hover:border-purple-400/30 relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-r from-purple-500/5 to-pink-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                        <div class="relative z-10">
+                            <div class="w-12 h-12 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+                                <i class="fas fa-palette text-purple-400 text-xl group-hover:animate-bounce-gentle"></i>
+                            </div>
+                            <h3 class="font-bold text-lg mb-2 group-hover:text-purple-400 transition-colors">Creative Brainstorming</h3>
+                            <p class="text-sm text-gray-400 group-hover:text-gray-300 transition-colors">Generate innovative ideas and creative solutions</p>
+                        </div>
+                    </button>
+                    
+                    <button onclick="sendSampleMessage('Write code to solve a problem')" 
+                            class="group p-6 glass-effect hover:bg-white/10 rounded-2xl text-left transition-all duration-500 hover-lift hover:border-green-400/30 relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-r from-green-500/5 to-emerald-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                        <div class="relative z-10">
+                            <div class="w-12 h-12 bg-gradient-to-r from-green-500/20 to-emerald-500/20 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+                                <i class="fas fa-code text-green-400 text-xl group-hover:animate-pulse"></i>
+                            </div>
+                            <h3 class="font-bold text-lg mb-2 group-hover:text-green-400 transition-colors">Code Assistant</h3>
+                            <p class="text-sm text-gray-400 group-hover:text-gray-300 transition-colors">Programming help, debugging, and code optimization</p>
+                        </div>
+                    </button>
+                    
+                    <button onclick="sendSampleMessage('Analyze data and provide insights')" 
+                            class="group p-6 glass-effect hover:bg-white/10 rounded-2xl text-left transition-all duration-500 hover-lift hover:border-blue-400/30 relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-r from-blue-500/5 to-cyan-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                        <div class="relative z-10">
+                            <div class="w-12 h-12 bg-gradient-to-r from-blue-500/20 to-cyan-500/20 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+                                <i class="fas fa-chart-line text-blue-400 text-xl group-hover:animate-bounce-gentle"></i>
+                            </div>
+                            <h3 class="font-bold text-lg mb-2 group-hover:text-blue-400 transition-colors">Data Analysis</h3>
+                            <p class="text-sm text-gray-400 group-hover:text-gray-300 transition-colors">Insights, interpretation, and data-driven decisions</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Enhanced Message Input -->
+            <footer class="glass-effect-strong border-t border-gray-700/50 p-4 lg:p-8 relative z-20 animate-slide-up">
+                <div class="max-w-6xl mx-auto">
+                    <div class="flex items-end space-x-4">
+                        <div class="flex-1 relative">
+                            <textarea id="messageInput" 
+                                      placeholder="Message ChatGPT Clone..."
+                                      class="w-full bg-gray-800/50 border border-gray-600/50 rounded-3xl px-6 py-4 pr-16 resize-none focus:outline-none input-focus-ring transition-all duration-300 max-h-40 text-white placeholder-gray-400"
+                                      rows="1"
+                                      onkeydown="handleKeyDown(event)"
+                                      oninput="adjustTextareaHeight()"></textarea>
+                            
+                            <!-- Enhanced Send Button -->
+                            <button id="sendButton" 
+                                    onclick="sendMessage()"
+                                    class="absolute right-3 bottom-3 p-3 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 rounded-2xl transition-all duration-300 transform hover:scale-110 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none shadow-lg hover:shadow-blue-500/25 group">
+                                <i class="fas fa-paper-plane text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- Voice Input Button (Future Feature) -->
+                        <button class="p-4 glass-effect hover:bg-white/10 rounded-2xl transition-all duration-300 hover:scale-105 group" title="Voice input (coming soon)">
+                            <i class="fas fa-microphone text-gray-400 group-hover:text-blue-400 transition-colors"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Enhanced Input Footer -->
+                    <div class="flex items-center justify-between mt-4 text-xs text-gray-500">
+                        <div class="flex items-center space-x-4">
+                            <span class="flex items-center">
+                                <i class="fas fa-keyboard mr-2"></i>
+                                Press Enter to send, Shift+Enter for new line
+                            </span>
+                            <span class="flex items-center">
+                                <i class="fas fa-magic mr-2"></i>
+                                AI-powered responses
+                            </span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                            <span>Powered by <span class="text-blue-400 font-medium">GPT-3.5-turbo</span></span>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+    
+    <!-- Scripts -->
+    <script th:src="@{/js/chat.js}"></script>
+    <script>
+        // Enhanced Sidebar Management
+        class SidebarManager {
+            constructor() {
+                this.sidebar = document.getElementById('sidebar');
+                this.overlay = document.getElementById('sidebarOverlay');
+                this.init();
+            }
+            
+            init() {
+                // Close sidebar when clicking overlay
+                this.overlay.addEventListener('click', () => this.closeSidebar());
+                
+                // Handle escape key
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') this.closeSidebar();
+                });
+            }
+            
+            toggleSidebar() {
+                const isOpen = !this.sidebar.classList.contains('-translate-x-full');
+                if (isOpen) {
+                    this.closeSidebar();
+                } else {
+                    this.openSidebar();
+                }
+            }
+            
+            openSidebar() {
+                this.sidebar.classList.remove('-translate-x-full');
+                this.overlay.classList.remove('opacity-0', 'invisible');
+            }
+            
+            closeSidebar() {
+                this.sidebar.classList.add('-translate-x-full');
+                this.overlay.classList.add('opacity-0', 'invisible');
+            }
+        }
+        
+        // Enhanced Message Display
+        class MessageRenderer {
+            static createMessageElement(message) {
+                const isUser = message.type === 'USER';
+                const time = this.formatMessageTime(message.createdAt);
+                
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message-wrapper animate-message-appear flex ${isUser ? 'justify-end' : 'justify-start'} mb-8`;
+                
+                messageDiv.innerHTML = `
+                    <div class="flex ${isUser ? 'flex-row-reverse' : 'flex-row'} items-start space-x-4 max-w-5xl w-full">
+                        <!-- Enhanced Avatar -->
+                        <div class="flex-shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center ${isUser ? 'bg-gradient-to-r from-blue-600 to-purple-600 ml-4 shadow-lg shadow-blue-500/25' : 'bg-gradient-to-r from-gray-600 to-gray-700 mr-4 shadow-lg'} animate-pulse-gentle">
+                            <i class="fas ${isUser ? 'fa-user' : 'fa-robot'} text-white text-lg"></i>
+                        </div>
+                        
+                        <!-- Message Bubble -->
+                        <div class="message-content-wrapper flex-1 ${isUser ? 'mr-4' : 'ml-4'}">
+                            <div class="message-bubble ${isUser ? 'message-user' : 'message-assistant'} px-8 py-6 relative group">
+                                <!-- Message Text -->
+                                <div class="message-text text-white/95 leading-relaxed whitespace-pre-wrap break-words text-lg">
+                                    ${this.formatMessageContent(message.content)}
+                                </div>
+                                
+                                <!-- Enhanced Message Actions -->
+                                <div class="message-actions opacity-0 group-hover:opacity-100 absolute -top-4 ${isUser ? 'left-6' : 'right-6'} transition-all duration-300 transform translate-y-2 group-hover:translate-y-0">
+                                    <div class="flex space-x-2">
+                                        ${!isUser ? `
+                                            <button onclick="copyMessage(this)" 
+                                                    class="p-2 glass-effect hover:bg-white/20 rounded-xl transition-all duration-200 hover:scale-110 group/btn" 
+                                                    title="Copy message">
+                                                <i class="fas fa-copy text-xs text-gray-300 group-hover/btn:text-blue-400 transition-colors"></i>
+                                            </button>
+                                            <button onclick="regenerateResponse(this)" 
+                                                    class="p-2 glass-effect hover:bg-white/20 rounded-xl transition-all duration-200 hover:scale-110 group/btn" 
+                                                    title="Regenerate response">
+                                                <i class="fas fa-redo text-xs text-gray-300 group-hover/btn:text-green-400 transition-colors"></i>
+                                            </button>
+                                        ` : ''}
+                                        <button onclick="showMessageInfo(this, '${time}')" 
+                                                class="p-2 glass-effect hover:bg-white/20 rounded-xl transition-all duration-200 hover:scale-110 group/btn" 
+                                                title="Message info">
+                                            <i class="fas fa-info text-xs text-gray-300 group-hover/btn:text-purple-400 transition-colors"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Message Time -->
+                                <div class="message-time text-sm ${isUser ? 'text-blue-200' : 'text-gray-400'} mt-4 opacity-70 flex items-center">
+                                    <i class="fas fa-clock mr-2 text-xs"></i>
+                                    ${time}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                return messageDiv;
+            }
+            
+            static formatMessageContent(content) {
+                // Enhanced content formatting
+                let formatted = this.escapeHtml(content);
+                
+                // Code blocks with syntax highlighting
+                formatted = formatted.replace(/```(\w+)?\n?([\s\S]*?)```/g, (match, lang, code) => {
+                    return `<div class="code-block bg-gray-900/80 rounded-xl p-4 mt-4 mb-4 border border-gray-700/50 relative group">
+                        ${lang ? `<div class="text-xs text-gray-400 mb-2 font-mono uppercase tracking-wide">${lang}</div>` : ''}
+                        <pre class="overflow-x-auto"><code class="text-green-400 font-mono text-sm leading-relaxed">${code.trim()}</code></pre>
+                        <button onclick="copyCode(this)" class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 p-2 bg-gray-700/50 hover:bg-gray-600/50 rounded-lg transition-all duration-200" title="Copy code">
+                            <i class="fas fa-copy text-xs text-gray-300"></i>
+                        </button>
+                    </div>`;
+                });
+                
+                // Inline code
+                formatted = formatted.replace(/`([^`]+)`/g, '<code class="bg-gray-800/60 px-2 py-1 rounded-lg text-blue-400 font-mono text-sm border border-gray-700/30">$1</code>');
+                
+                // Bold text
+                formatted = formatted.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-bold text-white">$1</strong>');
+                
+                // Italic text
+                formatted = formatted.replace(/\*([^*]+)\*/g, '<em class="italic text-gray-200">$1</em>');
+                
+                // Links with enhanced styling
+                formatted = formatted.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" class="text-blue-400 hover:text-blue-300 underline decoration-2 underline-offset-2 transition-colors duration-200 hover:bg-blue-400/10 px-1 py-0.5 rounded">$1 <i class="fas fa-external-link-alt text-xs ml-1"></i></a>');
+                
+                // Lists
+                formatted = formatted.replace(/^\- (.+)$/gm, '<li class="flex items-start space-x-2 mb-1"><i class="fas fa-chevron-right text-blue-400 text-xs mt-1.5 flex-shrink-0"></i><span>$1</span></li>');
+                formatted = formatted.replace(/(<li.*<\/li>)/s, '<ul class="space-y-1 my-3">$1</ul>');
+                
+                return formatted;
+            }
+            
+            static formatMessageTime(dateString) {
+                const date = new Date(dateString);
+                return date.toLocaleTimeString('en-US', { 
+                    hour: '2-digit', 
+                    minute: '2-digit',
+                    hour12: true 
+                });
+            }
+            
+            static escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+        }
+        
+        // Enhanced Typing Indicator
+        function showTypingIndicator() {
+            const messagesContainer = document.getElementById('messagesContainer');
+            if (!messagesContainer) return;
+            
+            const typingDiv = document.createElement('div');
+            typingDiv.id = 'typingIndicator';
+            typingDiv.className = 'flex justify-start mb-8 animate-slide-up';
+            
+            typingDiv.innerHTML = `
+                <div class="flex items-start space-x-4 max-w-5xl">
+                    <div class="flex-shrink-0 w-12 h-12 rounded-2xl bg-gradient-to-r from-gray-600 to-gray-700 flex items-center justify-center mr-4 shadow-lg animate-pulse-gentle">
+                        <i class="fas fa-robot text-white text-lg"></i>
+                    </div>
+                    <div class="message-assistant px-8 py-6 min-w-[200px]">
+                        <div class="flex items-center space-x-3">
+                            <div class="typing-dots flex space-x-2">
+                                <div class="typing-dot"></div>
+                                <div class="typing-dot"></div>
+                                <div class="typing-dot"></div>
+                            </div>
+                            <span class="text-sm text-gray-400 ml-4 animate-pulse">AI is crafting a response...</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            messagesContainer.appendChild(typingDiv);
+            scrollToBottom();
+        }
+        
+        // Enhanced Functions
+        function copyCode(button) {
+            const codeBlock = button.parentElement.querySelector('code');
+            const text = codeBlock.textContent;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                const icon = button.querySelector('i');
+                const originalClass = icon.className;
+                icon.className = 'fas fa-check text-xs text-green-400';
+                
+                setTimeout(() => {
+                    icon.className = originalClass;
+                }, 2000);
+            });
+        }
+        
+        function regenerateResponse(button) {
+            // Placeholder for regenerate functionality
+            console.log('Regenerate response functionality coming soon!');
+        }
+        
+        function exportChat() {
+            // Placeholder for export functionality
+            console.log('Export chat functionality coming soon!');
+        }
+        
+        // Initialize Enhanced Features
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebarManager = new SidebarManager();
+            
+            // Make toggleSidebar globally available
+            window.toggleSidebar = () => sidebarManager.toggleSidebar();
+            
+            // Add enhanced animations
+            const elements = document.querySelectorAll('.animate-slide-up, .animate-slide-in-left, .animate-fade-in');
+            elements.forEach((el, index) => {
+                el.style.opacity = '0';
+                el.style.transform = el.classList.contains('animate-slide-up') ? 'translateY(20px)' : 
+                                   el.classList.contains('animate-slide-in-left') ? 'translateX(-20px)' : 'translateY(20px)';
+                
+                setTimeout(() => {
+                    el.style.transition = 'all 0.6s cubic-bezier(0.16, 1, 0.3, 1)';
+                    el.style.opacity = '1';
+                    el.style.transform = 'translate(0)';
+                }, 100 + (index * 100));
+            });
+            
+            // Focus on message input
+            const messageInput = document.getElementById('messageInput');
+            if (messageInput) {
+                setTimeout(() => messageInput.focus(), 500);
+            }
+        });
+        
+        console.log('🚀 Enhanced Chat Interface loaded successfully!');
+    </script>
+</body>
+</html>
